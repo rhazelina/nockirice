@@ -3,6 +3,7 @@ import QtQuick 2.15
 Rectangle {
     id: root
     color: config.card ? config.card : "#0b0d0e"
+    property real uiScale: Math.max(0.8, Math.min(1.5, height / 1080))
 
     // ================= Palette (theme.conf, disinkron dari wallpaper) =================
     property string accent:            config.primary          ? config.primary          : "#9ccdec"
@@ -69,7 +70,7 @@ Rectangle {
         id: timeColumn
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 100
+        anchors.topMargin: 84 * root.uiScale
         spacing: 0
 
         // kanji tipis di atas jam
@@ -79,9 +80,9 @@ Rectangle {
             text: "現在時刻"
             font.family: root.cjkF
             font.weight: Font.Light
-            font.pixelSize: 11
+            font.pixelSize: Math.round(15 * root.uiScale)
             font.letterSpacing: 2.4
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: Qt.rgba(1, 1, 1, 0.7)
             opacity: 0
         }
 
@@ -95,7 +96,7 @@ Rectangle {
                 text: pad(root.now.getHours())
                 font.family: root.retroFont.name || root.monoF
                 font.weight: Font.Light
-                font.pixelSize: 84
+                font.pixelSize: Math.round(100 * root.uiScale)
                 font.letterSpacing: 3
                 color: root.onSurface
                 opacity: 0
@@ -103,18 +104,18 @@ Rectangle {
 
             // titik dua digital (dua lingkaran kecil)
             Item {
-                width: 12
-                height: 84
+                width: 14 * root.uiScale
+                height: 100 * root.uiScale
                 anchors.verticalCenter: hourText.verticalCenter
 
                 Rectangle {
-                    width: 6
-                    height: 6
-                    radius: 3
+                    width: 7 * root.uiScale
+                    height: 7 * root.uiScale
+                    radius: 3.5 * root.uiScale
                     color: root.accent
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
-                    anchors.topMargin: 24
+                    anchors.topMargin: 28 * root.uiScale
                     opacity: 0.85
 
                     SequentialAnimation on opacity {
@@ -126,13 +127,13 @@ Rectangle {
                 }
 
                 Rectangle {
-                    width: 6
-                    height: 6
-                    radius: 3
+                    width: 7 * root.uiScale
+                    height: 7 * root.uiScale
+                    radius: 3.5 * root.uiScale
                     color: root.accent
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 24
+                    anchors.bottomMargin: 28 * root.uiScale
                     opacity: 0.85
 
                     SequentialAnimation on opacity {
@@ -150,7 +151,7 @@ Rectangle {
                 text: pad(root.now.getMinutes())
                 font.family: root.retroFont.name || root.monoF
                 font.weight: Font.Light
-                font.pixelSize: 84
+                font.pixelSize: Math.round(100 * root.uiScale)
                 font.letterSpacing: 3
                 color: root.onSurface
                 opacity: 0
@@ -160,7 +161,7 @@ Rectangle {
         // garis rambut tipis di bawah jam
         Item {
             id: hairlineWrap
-            width: 150
+            width: 180 * root.uiScale
             height: 2
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.topMargin: 14
@@ -189,7 +190,7 @@ Rectangle {
             text: root.tanggalJA
             font.family: root.cjkF
             font.weight: Font.Light
-            font.pixelSize: 15
+            font.pixelSize: Math.round(20 * root.uiScale)
             font.letterSpacing: 1.2
             color: root.onSurfaceVariant
             opacity: 0
@@ -201,9 +202,9 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.tanggalID
             font.family: root.fontF
-            font.pixelSize: 11
+            font.pixelSize: Math.round(14 * root.uiScale)
             font.letterSpacing: 1.0
-            color: Qt.rgba(1, 1, 1, 0.5)
+            color: root.onSurfaceVariant
             opacity: 0
         }
 
@@ -227,7 +228,7 @@ Rectangle {
 
     Rectangle {
         id: card
-        width: 360
+        width: 408 * root.uiScale
         color: root.surfaceC
         opacity: 0.94
         border.color: Qt.rgba(1, 1, 1, 0.06)
@@ -259,18 +260,18 @@ Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 24
-            anchors.rightMargin: 24
-            spacing: 14
+            anchors.leftMargin: 30 * root.uiScale
+            anchors.rightMargin: 30 * root.uiScale
+            spacing: 16 * root.uiScale
 
             // pengguna
             Row {
                 spacing: 12
 
                 Rectangle {
-                    width: 40
-                    height: 40
-                    radius: 20
+                    width: 44 * root.uiScale
+                    height: 44 * root.uiScale
+                    radius: 22 * root.uiScale
                     color: root.accent
 
                     Text {
@@ -278,7 +279,7 @@ Rectangle {
                         text: root.currentUser.length ? root.currentUser.charAt(0).toUpperCase() : "?"
                         font.family: root.monoF
                         font.bold: true
-                        font.pixelSize: 18
+                        font.pixelSize: Math.round(20 * root.uiScale)
                         color: root.accentOn
                     }
                 }
@@ -291,14 +292,14 @@ Rectangle {
                         text: root.currentUser.length ? root.currentUser : "Pengguna"
                         font.family: root.fontF
                         font.bold: true
-                        font.pixelSize: 14
+                        font.pixelSize: Math.round(17 * root.uiScale)
                         color: root.onSurface
                     }
 
                     Text {
                         text: "Masukkan sandi untuk masuk"
                         font.family: root.fontF
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(13 * root.uiScale)
                         font.letterSpacing: 0.6
                         color: root.onSurfaceVariant
                         opacity: root.showError ? 0 : 1
@@ -311,7 +312,7 @@ Rectangle {
             Rectangle {
                 id: pwdField
                 width: parent.width
-                height: 46
+                height: 54 * root.uiScale
                 radius: 12
                 color: Qt.rgba(1, 1, 1, 0.03)
                 border.width: passwordInput.activeFocus ? 2 : 1
@@ -324,14 +325,14 @@ Rectangle {
                 TextInput {
                     id: passwordInput
                     anchors.fill: parent
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 44
+                    anchors.leftMargin: 18 * root.uiScale
+                    anchors.rightMargin: 68 * root.uiScale
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
                     passwordMaskDelay: 0
                     font.family: root.monoF
-                    font.pixelSize: 14
+                    font.pixelSize: Math.round(16 * root.uiScale)
                     color: root.onSurface
                     selectionColor: root.accent
                     selectedTextColor: root.accentOn
@@ -340,7 +341,7 @@ Rectangle {
 
                     cursorDelegate: Rectangle {
                         width: 2
-                        height: 16
+                        height: 19 * root.uiScale
                         radius: 1
                         color: root.accent
                         anchors.verticalCenter: parent.verticalCenter
@@ -358,14 +359,22 @@ Rectangle {
 
                 Rectangle {
                     id: revealBtn
-                    width: 30
-                    height: 30
-                    radius: 8
+                    width: 58 * root.uiScale
+                    height: 34 * root.uiScale
+                    radius: 10 * root.uiScale
                     anchors.right: parent.right
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     color: revealMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
                     Behavior on color { ColorAnimation { duration: 140 } }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: passwordInput.echoMode === TextInput.Password ? "Tampil" : "Sembunyi"
+                        font.family: root.monoF
+                        font.pixelSize: Math.round(12 * root.uiScale)
+                        color: root.onSurfaceVariant
+                    }
 
                     MouseArea {
                         id: revealMouse
@@ -383,7 +392,7 @@ Rectangle {
 
                 MouseArea {
                     anchors.fill: parent
-                    anchors.rightMargin: 40
+                    anchors.rightMargin: 68 * root.uiScale
                     onClicked: passwordInput.forceActiveFocus()
                 }
             }
@@ -391,14 +400,14 @@ Rectangle {
             // pesan galat
             Item {
                 width: parent.width
-                height: root.showError ? 14 : 0
+                height: root.showError ? 17 * root.uiScale : 0
                 clip: true
                 Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.InOutQuad } }
 
                 Text {
                     text: root.errorMsg
                     font.family: root.fontF
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(13 * root.uiScale)
                     color: root.errorC
                 }
             }
@@ -407,7 +416,7 @@ Rectangle {
             Rectangle {
                 id: loginBtn
                 width: parent.width
-                height: 44
+                height: 48 * root.uiScale
                 radius: 12
                 color: loginMouse.containsMouse ? root.accentHover : root.accent
                 Behavior on color { ColorAnimation { duration: 150 } }
@@ -417,7 +426,7 @@ Rectangle {
                     text: "MASUK"
                     font.family: root.fontF
                     font.bold: true
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(15 * root.uiScale)
                     font.letterSpacing: 1.2
                     color: root.accentOn
                 }
@@ -442,7 +451,7 @@ Rectangle {
                 Rectangle {
                     id: sessionBtn
                     width: sessionModel && sessionModel.count > 1 ? (parent.width - 8) / 2 : parent.width
-                    height: 32
+                    height: 38 * root.uiScale
                     radius: 8
                     color: sessionMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
                     border.width: 1
@@ -459,7 +468,7 @@ Rectangle {
                               ? sessionModel.get(session.index).name
                               : ""
                         font.family: root.fontF
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(13 * root.uiScale)
                         font.letterSpacing: 0.4
                         color: root.onSurfaceVariant
                     }
@@ -480,7 +489,7 @@ Rectangle {
                     width: keyboard && keyboard.enabled && keyboard.layouts.length > 1
                            ? (parent.width - 8) / 2
                            : parent.width
-                    height: 32
+                    height: 38 * root.uiScale
                     radius: 8
                     color: layoutMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
                     border.width: 1
@@ -495,7 +504,7 @@ Rectangle {
                               : ""
                         font.family: root.monoF
                         font.bold: true
-                        font.pixelSize: 10
+                        font.pixelSize: Math.round(12 * root.uiScale)
                         color: root.onSurfaceVariant
                     }
 
@@ -518,7 +527,7 @@ Rectangle {
 
                     delegate: Rectangle {
                         width: (parent.width - 8 * (root.powerItems.length - 1)) / Math.max(1, root.powerItems.length)
-                        height: 32
+                        height: 38 * root.uiScale
                         radius: 8
                         color: pwrMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
                         border.width: 1
@@ -527,9 +536,12 @@ Rectangle {
 
                         Text {
                             anchors.centerIn: parent
+                            width: parent.width - 10 * root.uiScale
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
                             text: modelData.label
                             font.family: root.fontF
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(13 * root.uiScale)
                             font.letterSpacing: 0.4
                             color: root.onSurfaceVariant
                         }
