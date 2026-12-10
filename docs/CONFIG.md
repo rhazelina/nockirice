@@ -246,6 +246,11 @@ Service dengan `WantedBy=graphical-session.target` ikut naik. Aplikasi yang
 tidak perlu dikelola systemd (`swayosd-server`, `polkit-gnome`, `swayidle`,
 clipboard watch) tetap dijalankan lewat `spawn-at-startup`.
 
+> **Status mesin pengembangan:** di mesin tempat repo ini dibuat,
+> noctalia/mako masih dijalankan `spawn-at-startup` dan unit-unit di atas
+> belum di-enable — migrasi ke model service menunggu pembahasan
+> stabilitas terpisah.
+
 Perintah berguna:
 
 ```bash

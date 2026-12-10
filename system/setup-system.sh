@@ -7,7 +7,7 @@
 #    2. tema SDDM root-owned di /var/lib/noctalia-greeter/themes/noctalia
 #       (hanya wallpaper.jpg & theme.conf yang group-writable)
 #    3. /etc/sddm.conf.d/20-theme.conf  → Current=noctalia
-#    4. enable sddm, NetworkManager, bluetooth
+#    4. enable sddm, NetworkManager, bluetooth, systemd-oomd
 #    5. fish sebagai shell default
 #    6. sinkron wallpaper + theme.conf dari palette aktif
 #
@@ -43,6 +43,7 @@ if [ "$DRY" = 1 ]; then
     printf '  tema        : %s\n' "$THEME_DST"
     printf '  sddm conf   : /etc/sddm.conf.d/20-theme.conf\n'
     printf '  service     : sddm, NetworkManager, bluetooth\n'
+    printf '  oomd        : systemd-oomd\n'
     printf '  shell       : fish untuk %s\n' "$ME"
     exit 0
 fi
@@ -135,7 +136,7 @@ for other in gdm lightdm ly greetd; do
 done
 
 # ---------------------------------------------------------------------------
-step "4/6 NetworkManager & Bluetooth"
+step "4/6 NetworkManager, Bluetooth & systemd-oomd"
 if command -v NetworkManager >/dev/null 2>&1 || pacman -Qq networkmanager >/dev/null 2>&1; then
     sudo systemctl enable --now NetworkManager.service
     ok "NetworkManager enabled + running"
@@ -147,6 +148,13 @@ if pacman -Qq bluez >/dev/null 2>&1; then
     ok "bluetooth enabled + running"
 else
     warn "bluez tidak terpasang — lewati"
+fi
+
+if systemctl cat systemd-oomd.service >/dev/null 2>&1; then
+    sudo systemctl enable --now systemd-oomd.service
+    ok "systemd-oomd enabled + running (pagar OOM)"
+else
+    warn "systemd-oomd tidak ditemukan — lewati"
 fi
 
 # ---------------------------------------------------------------------------

@@ -52,7 +52,6 @@ android-studio
 antigravity
 antigravity-cli
 antigravity-ide
-anydesk-bin
 flutter-bin
 google-chrome
 spotify
@@ -78,9 +77,8 @@ Catatan:
 - `vesktop` dipakai untuk integrasi Discord; template warnanya ada di
   `~/.config/noctalia/templates/`. Kalau tidak memakai Vesktop, template itu
   tidak berpengaruh.
-- `anydesk-bin` dulu punya autostart yang dimatikan. Repo ini menyertakan
-  `home/.config/autostart/anydesk_global_tray.desktop` dengan `Hidden=true`;
-  hapus atau edit file itu kalau ingin AnyDesk autostart.
+- `anydesk-bin` dulu sempat disertakan dengan autostart `Hidden=true`,
+  kini sudah dicabut total dari repo dan mesin pengembangan.
 - `unionfs-fuse` hanya dibutuhkan kalau memakai overlay filesystem manual.
 
 `packages/explicit.txt` **bukan** daftar opsional. Itu snapshot `pacman -Qe`
@@ -199,14 +197,12 @@ Beberapa hal di mesin pengembang tidak masuk repo karena bersifat pribadi:
 
 - **Vesktop** — close-to-tray dan tema warna. Template warna ada di repo;
   pengaturan aplikasinya sendiri tidak.
-- **AnyDesk** — autostart disertakan sebagai `Hidden=true` di
-  `home/.config/autostart/anydesk_global_tray.desktop`. Aplikasinya tetap
-  opsional (AUR).
 - **Altus** — preset `closeToTray`/`trayIcon` ada di
   `home/.config/Altus/settings.json`; aplikasinya sendiri opsional dan
   dijalankan lewat fungsi fish `altus`.
-- **zram / swappiness / systemd-oomd** — default CachyOS. Di Arch vanilla,
-  atur sendiri kalau ingin perilaku serupa.
+- **zram / swappiness / systemd-oomd** — zram & swappiness dari CachyOS;
+  `systemd-oomd` di-enable installer (preset CachyOS disabled — penting di
+  RAM 8 GB). Di Arch vanilla, atur sendiri kalau ingin perilaku serupa.
 - **Wallpaper pribadi** — tidak disertakan. Taruh di
   `~/Pictures/Wallpaper/`.
 

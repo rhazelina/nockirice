@@ -5,6 +5,12 @@ wallpaper aktif, tetapi kode QML-nya sengaja dipisahkan dari data yang boleh
 ditulis user. Dokumen ini menjelaskan model keamanannya, cara kerja sinkron,
 dan cara merawatnya.
 
+> **Status mesin pengembangan:** dokumen ini menjelaskan model yang
+> dipasang installer di mesin baru. Mesin tempat repo ini dikembangkan
+> masih memakai model lama — folder tema dimiliki user `fichela` dan
+> `sddm-theme-sync` versi lama menyalin seluruh tema. Migrasi ke model
+> root-owned + grup menunggu pembahasan stabilitas terpisah.
+
 ---
 
 ## 1. Model keamanan

@@ -20,14 +20,22 @@ menjalankan satu perintah.
 - **Satu palet untuk semua app.** `noctalia-palette` menurunkan palet dari
   wallpaper, lalu Noctalia merender ulang template GTK, Qt, Alacritty, niri,
   mako, fuzzel, btop, swaylock, dan lainnya.
+- **Fastfetch retro pixel.** Logo piksel bulan sabit + CACHYOS, kunci modul
+  pendek, dan swatch palet aktif yang ikut berubah tiap ganti wallpaper
+  (`fastfetch-palette`). Jalankan dengan `ff`.
 - **Widget desktop adaptif.** `rice-display-setup` membaca output niri dan
   menata ulang widget untuk monitor landscape, portrait, 1080p, 1440p, atau
   resolusi lain. Tidak ada nama output atau resolusi yang di-hardcode.
-- **SDDM kustom yang aman.** Tema QML sendiri, dipasang root-owned. Hanya
-  `wallpaper.jpg` dan `theme.conf` yang bisa ditulis user lewat grup
-  `noctalia-greeter` — kode QML tidak bisa diubah dari sesi user.
-- **Service systemd user.** Noctalia, mako, swaybg, first-run, dan rotasi
-  wallpaper punya unit sendiri; bisa di-enable, di-restart, dan dicek.
+- **SDDM kustom.** Tema QML sendiri (jam retro DotGothic, kanji 現在時刻,
+  tanggal Jepang + Indonesia, skala font responsif). Installer memasangnya
+  root-owned; hanya `wallpaper.jpg` & `theme.conf` yang group-writable
+  (grup `noctalia-greeter`) sehingga bisa diperbarui tanpa sudo. Mesin
+  pengembangan repo ini masih memakai model lama (direktori milik user) —
+  lihat [docs/SDDM.md](docs/SDDM.md).
+- **Service systemd user.** Unit Noctalia, mako, swaybg, first-run, dan
+  timer rotasi wallpaper tersedia dan di-enable installer — bisa di-restart
+  dan dicek sendiri-sendiri. Di mesin pengembangan, noctalia & mako masih
+  dijalankan `spawn-at-startup` niri (unit tersedia, belum dimigrasi).
 - **Installer idempoten.** Paket dipisah core/apps/AUR. `explicit.txt` hanya
   referensi mesin lama dan tidak pernah dipasang otomatis.
 - **Dokumentasi dan tes.** Ada `tests/validate.sh`, fixture monitor, dan CI
@@ -64,7 +72,7 @@ Installer berjalan berurutan:
 | 2 | paket inti (`packages/rice.txt`), aplikasi opsional (`apps.txt`), AUR opsional (`aur.txt`) |
 | 3 | salin dotfiles ke `$HOME` dengan backup otomatis |
 | 4 | siapkan wallpaper default, palet, dan gambar lock screen |
-| 5 | setup sistem via sudo: grup, tema SDDM, service, fish |
+| 5 | setup sistem via sudo: grup, tema SDDM, service, systemd-oomd, fish |
 | 6 | enable systemd user service |
 | 7 | verifikasi config, palet, font, tema, dan service |
 
@@ -155,7 +163,7 @@ Karena itu background login di-*bake* ke `/var/lib/noctalia-greeter/`
 │   └── setup-system.sh           # grup, SDDM, service, fish (sudo)
 ├── home/
 │   ├── .config/                  # niri, Noctalia, Alacritty, fuzzel, mako,
-│   │                             # swaylock, GTK, Qt, fish, btop, systemd user
+│   │                             # swaylock, GTK, Qt, fish, fastfetch, btop, systemd user
 │   ├── .local/bin/               # skrip runtime rice
 │   └── .local/share/
 │       ├── noctalia/plugins/     # plugin Noctalia yang di-vendor
@@ -178,6 +186,11 @@ Karena itu background login di-*bake* ke `/var/lib/noctalia-greeter/`
 ---
 
 ## Service systemd user
+
+Unit berikut adalah yang dipasang dan di-enable installer di mesin baru.
+Di mesin pengembangan saat ini noctalia & mako masih `spawn-at-startup`,
+`swaybg.service` distart niri, dan `wallpaper-rotate.timer` aktif — migrasi
+penuh ke unit menunggu pembahasan stabilitas terpisah.
 
 | Unit | Fungsi |
 |---|---|
@@ -232,6 +245,9 @@ Daftar lengkap ada di `home/.config/niri/cfg/keybinds.kdl`.
   lihat [docs/OPTIONAL.md](docs/OPTIONAL.md).
 - Auto-update plugin Noctalia dimatikan supaya tampilan reproducible. Update
   manual kalau memang mau.
+- `systemd-oomd` di-enable installer sebagai pagar OOM. Preset CachyOS
+  adalah `disabled`, jadi jangan diasumsikan aktif hanya karena memakai
+  CachyOS — terutama penting di RAM 8 GB.
 - Diuji pada niri 26.04, Noctalia 5.3.0, SDDM 0.21, dan fish 4.9 di CachyOS.
   `./install.sh` tetap menjalankan `niri validate` dan
   `noctalia config validate` supaya ketahuan kalau versi baru berubah.
