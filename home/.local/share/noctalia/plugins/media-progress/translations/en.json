@@ -1,0 +1,16 @@
+{
+  "settings": {
+    "show_times": {
+      "label": "Show elapsed and total time",
+      "description": "Display timestamps on both sides of the progress bar."
+    },
+    "bar_height": {
+      "label": "Bar height",
+      "description": "Thickness of the progress bar in pixels."
+    },
+    "fill_color": {
+      "label": "Bar color",
+      "description": "Palette role or hex color for the filled portion of the bar."
+    }
+  }
+}

@@ -1,29 +1,68 @@
-# Paket minimal untuk rice niri + Noctalia (CachyOS / Arch).
-# Semua dari repo resmi. Paket AUR ada di aur.txt.
+# Paket inti rice niri + Noctalia (Arch / CachyOS).
+# Semua dari repo resmi. Aplikasi opsional ada di apps.txt, AUR di aur.txt.
+# explicit.txt hanya referensi — jangan dipasang otomatis.
 
 # compositor + shell
 niri
 noctalia
 
-# terminal + launcher + notifikasi + lock
+# terminal, launcher, notifikasi, lock, wallpaper, OSD
 alacritty
 fuzzel
 mako
 swaylock
 swaybg
+swayidle
+swayosd
+wlogout
 
 # screenshot + clipboard
 grim
 slurp
 cliphist
+wl-clipboard
 
 # display manager
 sddm
 
 # font
 ttf-meslo-nerd
+noto-fonts
+noto-fonts-cjk
 
-# util yang dipakai skrip rice
+# theming Qt/GTK + cursor
+qt5ct
+qt6ct
+adw-gtk-theme
+capitaine-cursors
+
+# runtime skrip rice
 jq
 imagemagick
+python
+playerctl
+libnotify
+upower
+glib2
+diffutils
+
+# portal + integrasi desktop
+polkit-gnome
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-user-dirs
+
+# network, bluetooth, audio
+networkmanager
+bluez
+bluez-utils
+pipewire
+pipewire-pulse
+pipewire-audio
+wireplumber
+
+# shell
 fish
+
+# utilitas kecil yang dipakai keybind/control-center
+brightnessctl

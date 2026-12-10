@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # ============================================================================
-#  bootstrap.sh — pasang rice CachyOS (niri + Noctalia) dari repo ini.
+#  bootstrap.sh — pasang file rice ke $HOME (atau jalankan setup sistem).
 #
 #  Pakai:
-#    ./bootstrap.sh                 # salin file ke $HOME (aman, ada backup)
+#    ./bootstrap.sh                 # salin file ke $HOME (backup otomatis)
 #    ./bootstrap.sh --link          # symlink ke repo (enak buat ngedit dotfiles)
-#    ./bootstrap.sh --dry-run       # lihat apa yang bakal dilakukan
-#    ./bootstrap.sh --only home     # hanya file $HOME (lewati langkah sistem)
+#    ./bootstrap.sh --dry-run       # lihat apa yang akan dilakukan
+#    ./bootstrap.sh --only home     # hanya file $HOME (default)
+#    ./bootstrap.sh --only system   # hanya setup sistem (sudo)
 #
-#  Langkah sistem (butuh sudo) dijalankan terpisah:
-#    ./system/setup-system.sh
+#  Langkah sistem memanggil system/setup-system.sh.
 # ============================================================================
 
 set -euo pipefail
@@ -28,40 +28,49 @@ ok()   { printf '  %s✓%s %s\n' "$c_g" "$c_reset" "$1"; }
 warn() { printf '  %s!%s %s\n' "$c_y" "$c_reset" "$1"; }
 die()  { printf '  %s✗%s %s\n' "$c_r" "$c_reset" "$1" >&2; exit 1; }
 
-for arg in "$@"; do
-    case "$arg" in
-        --link)     MODE="link" ;;
-        --copy)     MODE="copy" ;;
-        --dry-run)  DRY=1 ;;
-        --only)     DO_HOME=1; DO_SYSTEM=0 ;;
-        --system)   DO_HOME=0; DO_SYSTEM=1 ;;
-        -h|--help)  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        *)          die "argumen tidak dikenal: $arg" ;;
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --link)     MODE="link"; shift ;;
+        --copy)     MODE="copy"; shift ;;
+        --dry-run)  DRY=1; shift ;;
+        --only)
+            [ "$#" -ge 2 ] || die "--only butuh argumen: home atau system"
+            case "$2" in
+                home)   DO_HOME=1; DO_SYSTEM=0 ;;
+                system) DO_HOME=0; DO_SYSTEM=1 ;;
+                *)      die "--only hanya menerima 'home' atau 'system'" ;;
+            esac
+            shift 2
+            ;;
+        --system)   DO_HOME=0; DO_SYSTEM=1; shift ;;
+        -h|--help)  sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *)          die "argumen tidak dikenal: $1" ;;
     esac
 done
 
-printf '%s\n' "${c_b}Rice CachyOS — bootstrap${c_reset}"
+printf '%s\n' "${c_b}Rice Arch/CachyOS — bootstrap${c_reset}"
 printf 'repo    : %s\n' "$REPO"
 printf 'mode    : %s%s\n' "$MODE" "$([ "$DRY" = 1 ] && echo ' (dry-run)')"
+
+backup() {
+    local dest="$1"
+    [ -e "$dest" ] || [ -L "$dest" ] || return 0
+    local rel="${dest#"$HOME"/}"
+    local target="$BACKUP_DIR/$rel"
+    mkdir -p "$(dirname "$target")"
+    cp -a "$dest" "$target"
+    warn "backup: ~/$rel"
+}
 
 # ---------------------------------------------------------------------------
 # 1. File di $HOME
 # ---------------------------------------------------------------------------
 if [ "$DO_HOME" = 1 ]; then
     step "Memasang file konfigurasi ke \$HOME"
-
-    backup() {
-        local dest="$1"
-        [ -e "$dest" ] || [ -L "$dest" ] || return 0
-        local rel="${dest#$HOME/}"
-        local target="$BACKUP_DIR/$rel"
-        mkdir -p "$(dirname "$target")"
-        cp -a "$dest" "$target"
-        warn "backup: ~/$rel"
-    }
+    [ -d "$REPO/home" ] || die "struktur repo rusak: $REPO/home tidak ada"
 
     while IFS= read -r -d '' src; do
-        rel="${src#$REPO/home/}"
+        rel="${src#"$REPO/home/"}"
         dest="$HOME/$rel"
 
         # symlink yang sudah benar → lewati
@@ -74,7 +83,7 @@ if [ "$DO_HOME" = 1 ]; then
         fi
 
         if [ "$DRY" = 1 ]; then
-            printf '  %s %s\n' "$([ "$MODE" = link ] && echo 'link' || echo 'copy')" "~/$rel"
+            printf '  %s %s\n' "$([ "$MODE" = link ] && echo 'link' || echo 'copy')" "$HOME/$rel"
             continue
         fi
 
@@ -88,12 +97,34 @@ if [ "$DO_HOME" = 1 ]; then
             rm -rf "$dest"
             cp -a "$src" "$dest"
         fi
-        ok "~/$rel"
+        ok "$HOME/$rel"
     done < <(find "$REPO/home" -type f -print0 | sort -z)
 
-    # skrip di ~/.local/bin harus executable
     if [ "$DRY" = 0 ]; then
-        chmod +x "$HOME"/.local/bin/* 2>/dev/null || true
+        # Skrip di ~/.local/bin harus executable. Batasi ke file yang memang
+        # berasal dari repo supaya tidak mengubah skrip pribadi user lain.
+        while IFS= read -r -d '' src; do
+            rel="${src#"$REPO/home/"}"
+            [ -f "$HOME/$rel" ] && chmod +x "$HOME/$rel" 2>/dev/null || true
+        done < <(find "$REPO/home/.local/bin" -maxdepth 1 -type f -print0)
+
+        # Folder runtime yang dipakai service/plugin.
+        mkdir -p \
+            "$HOME/.config/systemd/user" \
+            "$HOME/.local/share/noctalia/plugins" \
+            "$HOME/.local/state" \
+            "$HOME/Pictures/Wallpaper" \
+            "$HOME/Documents/Todo"
+
+        # Noctalia v4 menyimpan settings di JSON. v5 memakai TOML; file JSON
+        # lama bisa menimpa config baru, jadi dipindahkan ke backup.
+        for legacy in settings.json plugins.json colors.json; do
+            if [ -f "$HOME/.config/noctalia/$legacy" ]; then
+                backup "$HOME/.config/noctalia/$legacy"
+                rm -f "$HOME/.config/noctalia/$legacy"
+                warn "file Noctalia lama dipindahkan: $legacy"
+            fi
+        done
     fi
 
     if [ -d "$BACKUP_DIR" ]; then
@@ -102,39 +133,14 @@ if [ "$DO_HOME" = 1 ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# 2. Wallpaper awal + palette
+# 2. Setup sistem
 # ---------------------------------------------------------------------------
-if [ "$DO_HOME" = 1 ] && [ "$DRY" = 0 ]; then
-    step "Menyiapkan wallpaper & palette"
-
-    state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
-    mkdir -p "$state_dir"
-
-    if [ -s "$state_dir/wallpaper.current" ] && [ -f "$(head -1 "$state_dir/wallpaper.current")" ]; then
-        ok "wallpaper aktif sudah ada: $(head -1 "$state_dir/wallpaper.current")"
+if [ "$DO_SYSTEM" = 1 ]; then
+    step "Menjalankan setup sistem (sudo)"
+    if [ "$DRY" = 1 ]; then
+        printf '  akan menjalankan: %s/system/setup-system.sh\n' "$REPO"
     else
-        first="$(find "$HOME/Pictures/Wallpaper" -maxdepth 1 -type f \
-                  \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
-                  2>/dev/null | sort | head -1)"
-        if [ -n "$first" ]; then
-            printf '%s\n' "$first" > "$state_dir/wallpaper.current"
-            ok "wallpaper awal: $first"
-        else
-            warn "tidak ada wallpaper di ~/Pictures/Wallpaper — taruh minimal 1 gambar di sana"
-        fi
-    fi
-
-    if command -v noctalia-palette >/dev/null 2>&1; then
-        noctalia-palette >/dev/null 2>&1 && ok "palette Wallpaper.json dibuat" \
-            || warn "noctalia-palette gagal (jalankan manual setelah wallpaper ada)"
-    else
-        warn "noctalia-palette tidak ada di PATH (~/.local/bin)"
-    fi
-
-    # background login awal
-    if command -v sddm-theme-sync >/dev/null 2>&1 && [ -d /var/lib/noctalia-greeter/themes ]; then
-        sddm-theme-sync >/dev/null 2>&1 && ok "tema SDDM disinkronkan" \
-            || warn "sddm-theme-sync gagal (jalankan ./system/setup-system.sh dulu)"
+        "$REPO/system/setup-system.sh"
     fi
 fi
 
@@ -142,12 +148,15 @@ fi
 # 3. Ringkasan
 # ---------------------------------------------------------------------------
 printf '\n%s%sSelesai.%s\n' "$c_b" "$c_g" "$c_reset"
-cat <<'EOF'
+if [ "$DO_HOME" = 1 ]; then
+    cat <<'EOF'
 
 Langkah berikutnya:
-  1. Pasang paket yang belum ada:
-       ./packages/install-packages.sh
-  2. Terapkan pengaturan sistem (SDDM, gsettings, mask tracker) — butuh sudo:
+  1. Terapkan pengaturan sistem (SDDM, service, grup) — butuh sudo:
        ./system/setup-system.sh
-  3. Logout lalu login ulang (atau reboot) supaya niri + Noctalia memuat config baru.
+  2. Buat palette dari wallpaper:
+       noctalia-palette
+  3. Logout lalu login ulang (atau reboot) supaya niri + Noctalia memuat
+     config baru. Layout widget menyesuaikan monitor otomatis saat login.
 EOF
+fi

@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# rice-first-run — persiapan sekali di login pertama, lalu adaptasi layar
+# setiap login. Dipanggil oleh rice-first-run.service.
+#
+# Yang dilakukan:
+#   1. memastikan folder wallpaper/todo dan wallpaper default ada
+#   2. menyesuaikan layout widget Noctalia dengan monitor aktif
+#   3. membuat palette dari wallpaper + render template
+#   4. menyinkronkan tema SDDM
+#   5. membuat gambar lock screen
+#
+# Idempoten: aman dijalankan berkali-kali.
+
+set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+
+state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
+rice_state="$state_home/rice"
+wallpaper_dir="${WALLPAPER_DIR:-$HOME/Pictures/Wallpaper}"
+wallpaper_state="$state_home/wallpaper.current"
+log()  { printf '[rice-first-run] %s\n' "$*"; }
+warn() { printf '[rice-first-run] ! %s\n' "$*" >&2; }
+
+mkdir -p "$rice_state" "$wallpaper_dir" "$HOME/Documents/Todo"
+
+# systemd user service tidak selalu mewarisi NIRI_SOCKET; pakai socket default
+# niri kalau environment-nya kosong.
+if [ -z "${NIRI_SOCKET:-}" ] && [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/niri/socket" ]; then
+    export NIRI_SOCKET="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/niri/socket"
+fi
+
+# ---------------------------------------------------------------------------
+# 1. Wallpaper default
+# ---------------------------------------------------------------------------
+current_wallpaper() {
+    if [ -r "$wallpaper_state" ]; then
+        IFS= read -r line < "$wallpaper_state" || true
+        [ -n "${line:-}" ] && [ -f "$line" ] && printf '%s\n' "$line" && return 0
+    fi
+    return 1
+}
+
+if ! current_wallpaper >/dev/null; then
+    first=""
+    for candidate in "$wallpaper_dir"/*; do
+        [ -f "$candidate" ] || continue
+        case "${candidate,,}" in
+            *.jpg|*.jpeg|*.png|*.webp) first="$candidate"; break ;;
+        esac
+    done
+
+    if [ -z "$first" ]; then
+        first="$wallpaper_dir/default.png"
+        if [ ! -f "$first" ]; then
+            if [ -f /usr/share/noctalia/assets/noctalia-wallpaper.png ]; then
+                cp -f /usr/share/noctalia/assets/noctalia-wallpaper.png "$first"
+                log "wallpaper default dari Noctalia: $first"
+            elif command -v magick >/dev/null 2>&1; then
+                magick -size 1920x1080 gradient:'#171211-#feb5a1' "$first"
+                log "wallpaper default dibuat: $first"
+            else
+                warn "tidak ada wallpaper dan tidak bisa membuat default"
+            fi
+        fi
+    fi
+
+    if [ -n "$first" ] && [ -f "$first" ]; then
+        printf '%s\n' "$first" > "$wallpaper_state"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
+# 2. Layout widget mengikuti monitor
+# ---------------------------------------------------------------------------
+if command -v rice-display-setup >/dev/null 2>&1; then
+    rice-display-setup || warn "rice-display-setup gagal"
+else
+    warn "rice-display-setup tidak ditemukan di PATH"
+fi
+
+# Pastikan swaybg memakai wallpaper terbaru.
+systemctl --user restart swaybg.service >/dev/null 2>&1 || true
+
+# ---------------------------------------------------------------------------
+# 3. Palette + template
+# ---------------------------------------------------------------------------
+if current_wallpaper >/dev/null; then
+    if command -v noctalia-palette >/dev/null 2>&1; then
+        noctalia-palette || warn "noctalia-palette gagal"
+    else
+        warn "noctalia-palette tidak ditemukan di PATH"
+    fi
+else
+    warn "belum ada wallpaper aktif — palette dilewati"
+fi
+
+# Noctalia mungkin belum siap saat service ini mulai. Tunggu sebentar lalu
+# minta render ulang template (mako, fuzzel, swaylock, btop, ...).
+if command -v noctalia >/dev/null 2>&1; then
+    for _ in $(seq 1 20); do
+        if noctalia msg color-scheme-get >/dev/null 2>&1; then
+            noctalia msg config-reload >/dev/null 2>&1 || true
+            noctalia msg templates-apply >/dev/null 2>&1 || true
+            break
+        fi
+        sleep 0.5
+    done
+fi
+
+# ---------------------------------------------------------------------------
+# 4. Tema SDDM
+# ---------------------------------------------------------------------------
+if command -v sddm-theme-sync >/dev/null 2>&1; then
+    sddm-theme-sync || warn "sddm-theme-sync gagal (grup noctalia-greeter belum aktif?)"
+else
+    warn "sddm-theme-sync tidak ditemukan di PATH"
+fi
+
+# ---------------------------------------------------------------------------
+# 5. Gambar lock screen
+# ---------------------------------------------------------------------------
+if current_wallpaper >/dev/null && command -v wallpaper-rotate >/dev/null 2>&1; then
+    wallpaper-rotate --lock-only || warn "gagal membuat gambar lock screen"
+fi
+
+touch "$rice_state/first-run.done"
+log "selesai"

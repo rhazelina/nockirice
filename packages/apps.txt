@@ -1,0 +1,10 @@
+# Aplikasi GUI opsional yang dirujuk keybind / mimeapps.
+# Tidak wajib untuk rice; install.sh menanyakan dulu.
+firefox
+nautilus
+pavucontrol
+vlc
+chromium
+btop
+fastfetch
+xwayland-satellite

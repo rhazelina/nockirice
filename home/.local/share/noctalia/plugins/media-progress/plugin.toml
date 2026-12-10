@@ -1,0 +1,40 @@
+# Slim MPRIS progress line for the stock desktop media card.
+# Kept as a separate desktop widget so the card's cover, title, and controls
+# remain the built-in media_player implementation.
+
+id          = "local/media-progress"
+name        = "Media Progress"
+version     = "1.0.0"
+plugin_api  = 24
+author      = "fichela"
+license     = "MIT"
+icon        = "progress"
+description = "A slim now-playing progress bar that sits under the media card."
+tags        = [ "desktop", "media" ]
+
+[[desktop_widget]]
+id    = "progress"
+entry = "progress.luau"
+
+    [[desktop_widget.setting]]
+    key             = "show_times"
+    type            = "bool"
+    label_key       = "settings.show_times.label"
+    description_key = "settings.show_times.description"
+    default         = true
+
+    [[desktop_widget.setting]]
+    key             = "bar_height"
+    type            = "int"
+    label_key       = "settings.bar_height.label"
+    description_key = "settings.bar_height.description"
+    default         = 4
+    min             = 2
+    max             = 8
+
+    [[desktop_widget.setting]]
+    key             = "fill_color"
+    type            = "color"
+    label_key       = "settings.fill_color.label"
+    description_key = "settings.fill_color.description"
+    default         = "primary"

@@ -20,3 +20,7 @@ output_path = "$XDG_CONFIG_HOME/swaylock/config"
 [theme.templates.user.vesktop]
 input_path  = "$XDG_CONFIG_HOME/noctalia/templates/vesktop.css"
 output_path = "$XDG_CONFIG_HOME/vesktop/themes/noctalia.theme.css"
+
+[theme.templates.user.btop]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/btop.theme"
+output_path = "$XDG_CONFIG_HOME/btop/themes/noctalia.theme"

@@ -9,6 +9,7 @@
 # Vesktop (Discord) dan opencode serve. Chromium / IDE tidak disentuh.
 
 set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
 MODE_FILE="$STATE_DIR/mem-mode"

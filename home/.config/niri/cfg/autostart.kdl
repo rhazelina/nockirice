@@ -1,14 +1,18 @@
 // ────────────── Startup Applications ──────────────
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Miscellaneous#spawn-sh-at-startup
+//
+// Noctalia, mako, swaybg, dan rice-first-run dijalankan sebagai systemd user
+// service supaya bisa di-enable, di-restart, dan dicek lewat `systemctl --user`.
+// Baris di bawah mengimpor environment Wayland ke systemd lalu menyalakan
+// graphical-session.target (semua service dengan WantedBy target itu ikut naik).
 
-    spawn-at-startup "noctalia" "-d"
-    spawn-at-startup "mako"
-    spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY; systemctl --user start swaybg.service"
-    spawn-at-startup "swayosd-server"
-    spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
-    spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
+spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start graphical-session.target"
 
-// swayidle: screensaver noctoprevi setelah 10 menit idle, auto-lock setelah
-// 15 menit. Tanpa -w agar timer lock tidak tertahan proses screensaver.
-// Config: ~/.config/swayidle/config (path default swayidle).
-    spawn-at-startup "swayidle"
+// OSD volume/brightness (swayosd), polkit agent, dan idle/lock.
+spawn-at-startup "swayosd-server"
+spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
+spawn-at-startup "swayidle"
+
+// Riwayat clipboard (cliphist). Dijalankan di dalam sesi supaya punya
+// akses ke Wayland display.
+spawn-sh-at-startup "wl-paste --type text --watch cliphist store"

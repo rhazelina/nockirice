@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
-# sddm-theme-sync — sinkronkan tema SDDM Noctalia dari wallpaper aktif.
+# sddm-theme-sync — sinkronkan wallpaper & warna tema SDDM Noctalia.
 #
-# - background.jpg diganti dengan wallpaper aktif yang sudah di-blur + digelapkan
-# - theme.conf diganti warna palet Noctalia aktif (dari theme-tokens.json)
-# - tema di-deploy ke /var/lib/noctalia-greeter/themes/noctalia (dibaca sddm)
+# File yang ditulis:
+#   /var/lib/noctalia-greeter/themes/noctalia/wallpaper.jpg
+#   /var/lib/noctalia-greeter/themes/noctalia/theme.conf
 #
-# Hanya sekali saja membutuhkan sudo: pembuatan direktori /var/lib/noctalia-greeter.
-# Setelah itu skrip ini jalan sepenuhnya sebagai user (tidak sudo).
+# Keduanya dimiliki root:noctalia-greeter dan mode 0664, jadi user yang
+# masuk grup noctalia-greeter bisa memperbaruinya tanpa sudo. Kode tema
+# (Main.qml, metadata.desktop, font) tetap root-owned dan hanya diperbarui
+# lewat ./system/setup-system.sh.
+#
+# Script ini tidak memakai sudo.
 
 set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 
 THEME_SRC="${XDG_DATA_HOME:-$HOME/.local/share}/noctalia-greeter/theme"
 THEME_DST="/var/lib/noctalia-greeter/themes/noctalia"
@@ -16,8 +21,22 @@ TOKENS="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/theme-tokens.json"
 WALLPAPER="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper.current"
 
 DEPLOY_BG="$THEME_DST/wallpaper.jpg"
+DEPLOY_CONF="$THEME_DST/theme.conf"
 
-mkdir -p "$THEME_DST"
+if [ ! -d "$THEME_DST" ]; then
+    echo "sddm-theme-sync: $THEME_DST belum ada — jalankan ./system/setup-system.sh" >&2
+    exit 1
+fi
+
+if [ ! -w "$DEPLOY_BG" ] || [ ! -w "$DEPLOY_CONF" ]; then
+    echo "sddm-theme-sync: tidak punya izin tulis ke tema SDDM." >&2
+    echo "  Pastikan user ada di grup noctalia-greeter, lalu login ulang." >&2
+    echo "  Atau jalankan ./system/setup-system.sh." >&2
+    exit 1
+fi
+
+tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/sddm-theme-sync.XXXXXX")"
+trap 'rm -rf "$tmpdir"' EXIT
 
 # ---------- 1. Background login (blur + gelap) ----------
 wallpaper=""
@@ -25,32 +44,44 @@ if [ -r "$WALLPAPER" ]; then
     IFS= read -r wallpaper < "$WALLPAPER" || true
 fi
 
+if [ -z "$wallpaper" ] || [ ! -f "$wallpaper" ]; then
+    if [ -f "$THEME_SRC/wallpaper.jpg" ]; then
+        wallpaper="$THEME_SRC/wallpaper.jpg"
+    elif [ -f /usr/share/noctalia/assets/noctalia-wallpaper.png ]; then
+        wallpaper="/usr/share/noctalia/assets/noctalia-wallpaper.png"
+    fi
+fi
+
 if [ -n "$wallpaper" ] && [ -f "$wallpaper" ]; then
     if command -v magick >/dev/null 2>&1; then
         magick "$wallpaper" \
             -resize '1920x1080^' -gravity center -extent 1920x1080 \
             -blur 0x16 -modulate 70,95,100 \
-            -quality 88 "$DEPLOY_BG" 2>/dev/null || cp -f "$wallpaper" "$DEPLOY_BG"
+            -quality 88 "$tmpdir/wallpaper.jpg"
     else
-        cp -f "$wallpaper" "$DEPLOY_BG"
+        cp -f "$wallpaper" "$tmpdir/wallpaper.jpg"
     fi
+elif command -v magick >/dev/null 2>&1; then
+    magick -size 1920x1080 gradient:'#171211-#feb5a1' "$tmpdir/wallpaper.jpg"
 else
-    cp -f "$THEME_SRC/wallpaper.jpg" "$DEPLOY_BG"
+    echo "sddm-theme-sync: tidak ada wallpaper dan ImageMagick tidak terpasang" >&2
+    exit 1
 fi
+
+# `cat > file` menulis ke file yang sudah ada, sehingga ownership/mode
+# group-writable dari setup-system tetap dipertahankan.
+cat "$tmpdir/wallpaper.jpg" > "$DEPLOY_BG"
 
 # ---------- 2. theme.conf dari palet aktif (full tokens) ----------
 if [ -r "$TOKENS" ]; then
     jq -r '
       def p($k): .dark[$k] // "#121411";
-      "[General]\nbackground=wallpaper.jpg\ncard=\(p("surface"))\nprimary=\(p("primary"))\nprimaryHover=\(p("primary_container"))\nonPrimary=\(p("on_primary"))\nsurface=\(p("surface_container_lowest"))\nonSurface=\(p("on_surface"))\nonSurfaceVariant=\(p("on_surface_variant"))\noutline=\(p("outline"))\nerror=\(p("error"))\nfontFamily=MesloLGS Nerd Font Mono\n"
-    ' "$TOKENS" > "$THEME_DST/theme.conf"
+      "[General]\nbackground=wallpaper.jpg\ncard=\(p("surface"))\ncardOpacity=0.86\nprimary=\(p("primary"))\nprimaryHover=\(p("primary_container"))\nonPrimary=\(p("on_primary"))\nsurface=\(p("surface_container_lowest"))\nonSurface=\(p("on_surface"))\nonSurfaceVariant=\(p("on_surface_variant"))\noutline=\(p("outline"))\nerror=\(p("error"))\nfontFamily=MesloLGS Nerd Font Mono\n"
+    ' "$TOKENS" > "$tmpdir/theme.conf"
 else
-    cp -f "$THEME_SRC/theme.conf" "$THEME_DST/theme.conf"
+    cp -f "$THEME_SRC/theme.conf" "$tmpdir/theme.conf"
 fi
 
-# ---------- 3. metadata & Main.qml ----------
-cp -f "$THEME_SRC/metadata.desktop" "$THEME_DST/metadata.desktop"
-cp -f "$THEME_SRC/Main.qml" "$THEME_DST/Main.qml"
+cat "$tmpdir/theme.conf" > "$DEPLOY_CONF"
 
-chmod -R a+rX "$THEME_DST"
 echo "SDDM theme sinkron ke $THEME_DST"

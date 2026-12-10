@@ -1,0 +1,17 @@
+[Unit]
+Description=Rice first-run and per-session display setup
+After=graphical-session.target noctalia.service swaybg.service
+Wants=noctalia.service swaybg.service
+PartOf=graphical-session.target
+StartLimitIntervalSec=30
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=XDG_CURRENT_DESKTOP=niri
+ExecStart=%h/.local/bin/rice-first-run
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
 state_file="$state_dir/wallpaper.current"
-fallback="$HOME/Pictures/Wallpaper/10.jpeg"
+wallpaper_dir="${WALLPAPER_DIR:-$HOME/Pictures/Wallpaper}"
+fallback="/usr/share/noctalia/assets/noctalia-wallpaper.png"
 
 wallpaper=""
 if [ -r "$state_file" ]; then
@@ -11,7 +13,22 @@ if [ -r "$state_file" ]; then
 fi
 
 if [ -z "$wallpaper" ] || [ ! -f "$wallpaper" ]; then
+    wallpaper=""
+    for candidate in "$wallpaper_dir"/*; do
+        [ -f "$candidate" ] || continue
+        case "${candidate,,}" in
+            *.jpg|*.jpeg|*.png|*.webp) wallpaper="$candidate"; break ;;
+        esac
+    done
+fi
+
+if [ -z "$wallpaper" ] && [ -f "$fallback" ]; then
     wallpaper="$fallback"
 fi
 
-exec /usr/bin/swaybg -i "$wallpaper" -m fill
+if [ -z "$wallpaper" ]; then
+    echo "swaybg-current: tidak ada wallpaper (folder: $wallpaper_dir)" >&2
+    exit 0
+fi
+
+exec swaybg -i "$wallpaper" -m fill

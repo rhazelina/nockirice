@@ -200,7 +200,7 @@ capsule_fill = "surface_variant"
 capsule_radius = 17
 
 [widget.wallpaper-btn.actions]
-left = "exec /home/fichela/.local/bin/wallpaper-picker"
+left = "exec wallpaper-picker"
 
 [widget.media]
 type            = "media"

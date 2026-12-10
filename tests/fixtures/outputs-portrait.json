@@ -1,0 +1,24 @@
+{
+  "eDP-1": {
+    "name": "eDP-1",
+    "make": "BOE",
+    "model": "0x09EF",
+    "serial": null,
+    "physical_size": [340, 190],
+    "modes": [
+      {"width": 1080, "height": 1920, "refresh_rate": 60001, "is_preferred": true}
+    ],
+    "current_mode": 0,
+    "is_custom_mode": false,
+    "vrr_supported": false,
+    "vrr_enabled": false,
+    "logical": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 1920,
+      "scale": 1.0,
+      "transform": "Normal"
+    }
+  }
+}

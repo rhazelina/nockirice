@@ -1,137 +1,107 @@
-# rice — CachyOS · niri · Noctalia
+# rice — Arch / CachyOS · niri · Noctalia
 
-Dotfiles untuk **CachyOS** dengan compositor **niri** dan shell **Noctalia**, memakai
-**satu sumber warna**: palet Material 3 yang diturunkan dari wallpaper aktif.
-Ganti wallpaper → bar, terminal, launcher, notifikasi, lock screen, sampai layar login
-ikut berubah warna.
+Dotfiles lengkap untuk **Arch Linux** dan **CachyOS** dengan compositor
+**niri** dan shell **Noctalia**. Satu sumber warna: palet Material 3 yang
+diturunkan dari wallpaper aktif. Ganti wallpaper, seluruh desktop ikut berubah
+— bar, terminal, launcher, notifikasi, lock screen, sampai layar login SDDM.
 
 <p align="center">
   <img src="docs/screenshots/desktop.webp" alt="Desktop niri + Noctalia" width="880">
 </p>
 
----
-
-## Tampilan
-
-### Desktop widgets — dashboard Noctalia
-
-Widget desktop (jam, cuaca, kalender, pemutar musik, tasks, system monitor, baterai,
-volume) memakai palet, radius, dan font yang sama dengan bar. Tampil di workspace kosong.
-
-<p align="center">
-  <img src="docs/screenshots/widgets.webp" alt="Desktop widgets Noctalia" width="880">
-</p>
-
-### Terminal — palet ikut wallpaper
-
-Alacritty dengan MesloLGS Nerd Font Mono, opacity ditangani niri (bukan terminal),
-warna 16 ANSI di-render dari palet yang sama dengan bar.
-
-<p align="center">
-  <img src="docs/screenshots/terminal.webp" alt="Alacritty + fastfetch" width="880">
-</p>
-
-### Launcher — fuzzel
-
-Warna, radius, dan font mengikuti template Noctalia (bukan config statis).
-
-<p align="center">
-  <img src="docs/screenshots/launcher.webp" alt="Fuzzel launcher" width="560">
-</p>
-
-### Notifikasi — mako
-
-Border dan aksen dari palet aktif, radius sama dengan elemen lain (16).
-
-<p align="center">
-  <img src="docs/screenshots/notification.webp" alt="Notifikasi mako" width="880">
-</p>
-
-### Layar login — SDDM kustom
-
-Tema QML buatan sendiri: jam besar dengan font retro **DotGothic16**, kanji「現在時刻」,
-tanggal Jepang + Indonesia, kartu login tipis dengan aksen vertikal, kolom sandi
-dengan tombol reveal, selector sesi/layout, dan tombol daya.
-Background = wallpaper aktif yang di-blur + digelapkan, warna dari palet yang sama.
-
-<p align="center">
-  <img src="docs/screenshots/sddm.webp" alt="SDDM theme noctalia" width="880">
-</p>
+Repo ini sengaja dibuat **self-contained**: plugin Noctalia, tema SDDM, font,
+template warna, dan skrip runtime ikut disimpan di sini. Mesin baru cukup
+menjalankan satu perintah.
 
 ---
 
-## Cara kerja warna
+## Fitur
 
-```
-  ~/Pictures/Wallpaper/*.jpg
-          │
-          │  noctalia-palette
-          ▼
-  ~/.config/noctalia/palettes/Wallpaper.json        (Material 3, skema m3-content, dark)
-          │
-          │  noctalia msg templates-apply
-          ▼
-  ┌────────────────────────────────────────────────────────────┐
-  │ gtk3 · gtk4 · qt5ct/qt6ct · alacritty · niri · mako        │
-  │ fuzzel · swaylock · vesktop                                │
-  └────────────────────────────────────────────────────────────┘
-          │
-          │  sddm-theme-sync   (blur + dim wallpaper, render theme.conf)
-          ▼
-  /var/lib/noctalia-greeter/themes/noctalia/        → layar login
-```
-
-Karena `$HOME` bermode `700` dan user `sddm` tidak bisa membacanya, background login
-di-**bake** ke `/var/lib/noctalia-greeter/` (world-readable), bukan dibaca langsung.
+- **Satu palet untuk semua app.** `noctalia-palette` menurunkan palet dari
+  wallpaper, lalu Noctalia merender ulang template GTK, Qt, Alacritty, niri,
+  mako, fuzzel, btop, swaylock, dan lainnya.
+- **Widget desktop adaptif.** `rice-display-setup` membaca output niri dan
+  menata ulang widget untuk monitor landscape, portrait, 1080p, 1440p, atau
+  resolusi lain. Tidak ada nama output atau resolusi yang di-hardcode.
+- **SDDM kustom yang aman.** Tema QML sendiri, dipasang root-owned. Hanya
+  `wallpaper.jpg` dan `theme.conf` yang bisa ditulis user lewat grup
+  `noctalia-greeter` — kode QML tidak bisa diubah dari sesi user.
+- **Service systemd user.** Noctalia, mako, swaybg, first-run, dan rotasi
+  wallpaper punya unit sendiri; bisa di-enable, di-restart, dan dicek.
+- **Installer idempoten.** Paket dipisah core/apps/AUR. `explicit.txt` hanya
+  referensi mesin lama dan tidak pernah dipasang otomatis.
+- **Dokumentasi dan tes.** Ada `tests/validate.sh`, fixture monitor, dan CI
+  Arch Linux.
 
 ---
 
-## Instalasi otomatis
+## Persyaratan
 
-### Satu perintah
+- Arch Linux atau CachyOS (distro lain ditolak dengan pesan jelas).
+- User biasa dengan akses `sudo`. Jangan jalankan installer sebagai root.
+- Koneksi internet untuk mengambil paket.
+- Partisi/systemd yang normal (installer memakai `systemctl`, `chsh`, dan SDDM).
+
+Kalau memakai laptop dengan hybrid GPU atau monitor eksternal, niri akan
+memakai mode preferred masing-masing monitor. Override manual bisa ditambahkan
+di `~/.config/niri/cfg/display.kdl` (contohnya sudah ada, dalam komentar).
+
+---
+
+## Instalasi cepat
 
 ```bash
-git clone <url-repo> ~/.dotfiles
+git clone git@github.com:rhazelina/nockirice.git ~/.dotfiles
 cd ~/.dotfiles
 ./install.sh
 ```
 
-`install.sh` menjalankan 7 tahap berurutan, dan berhenti kalau ada yang gagal:
+Installer berjalan berurutan:
 
 | Tahap | Isi |
 |---|---|
-| 1 | cek prasyarat (bukan root, Arch-based, pacman, struktur repo) |
-| 2 | pasang paket repo resmi (`packages/rice.txt`) |
-| 3 | pasang paket AUR kalau `paru`/`yay` ada (`packages/aur.txt`) |
-| 4 | salin dotfiles ke `$HOME` (backup otomatis) |
-| 5 | pengaturan sistem via sudo (SDDM, mask indexer, gsettings) |
-| 6 | bangun palette dari wallpaper + render semua template |
-| 7 | verifikasi (config, palette, font, tema SDDM, skrip executable) |
+| 1 | preflight: Arch-based, bukan root, `pacman`, `sudo`, struktur repo |
+| 2 | paket inti (`packages/rice.txt`), aplikasi opsional (`apps.txt`), AUR opsional (`aur.txt`) |
+| 3 | salin dotfiles ke `$HOME` dengan backup otomatis |
+| 4 | siapkan wallpaper default, palet, dan gambar lock screen |
+| 5 | setup sistem via sudo: grup, tema SDDM, service, fish |
+| 6 | enable systemd user service |
+| 7 | verifikasi config, palet, font, tema, dan service |
 
-Opsi:
-
-```bash
-./install.sh --dry-run      # simulasi, tidak mengubah apa pun
-./install.sh --link         # symlink ke repo (enak buat ngedit dotfiles)
-./install.sh --no-packages  # mesin sudah lengkap, lewati pacman
-./install.sh --no-system    # lewati langkah sudo
-./install.sh --yes          # tanpa konfirmasi interaktif
-```
-
-### Kalau mau manual, per bagian
+Opsi yang sering dipakai:
 
 ```bash
-./packages/install-packages.sh   # paket saja
-./bootstrap.sh                   # dotfiles saja (--link / --copy / --dry-run)
-./system/setup-system.sh         # pengaturan sistem saja (sudo)
-noctalia-palette                 # palette saja
+./install.sh --dry-run                 # simulasi, tidak mengubah apa pun
+./install.sh --link                    # symlink ke repo, enak untuk mengedit
+./install.sh --no-packages             # mesin sudah lengkap
+./install.sh --no-apps                 # lewati aplikasi GUI opsional
+./install.sh --no-aur                  # lewati paket AUR
+./install.sh --no-system               # lewati langkah sudo
+./install.sh --reset-noctalia-state    # backup + hapus state Noctalia lama
+./install.sh --yes                     # tanpa konfirmasi
 ```
 
-### Setelah instalasi
+`--reset-noctalia-state` diperlukan kalau dulu pernah memakai Noctalia dan
+ingin layout dari repo dipakai. Tanpa opsi itu, state lama di
+`~/.local/state/noctalia/settings.toml` menang atas config repo.
 
-1. Taruh minimal satu gambar di `~/Pictures/Wallpaper/`
-2. `wallpaper-rotate` (atau `wallpaper-rotate --next`)
-3. Logout / reboot
+### Setelah installer selesai
+
+1. Logout lalu login ulang (atau reboot) supaya grup `noctalia-greeter` dan
+   service user aktif.
+2. Taruh gambar di `~/Pictures/Wallpaper/` kalau ingin wallpaper sendiri.
+3. Ganti wallpaper kapan saja:
+
+   ```bash
+   wallpaper-rotate --next
+   wallpaper-picker
+   ```
+
+4. Kalau ada yang aneh:
+
+   ```bash
+   rice-doctor
+   ```
 
 Tes layar login tanpa reboot:
 
@@ -141,27 +111,30 @@ timeout 8 sddm-greeter --test-mode --theme /var/lib/noctalia-greeter/themes/noct
 
 ---
 
-## Skrip
+## Cara kerja warna
 
-| Skrip | Fungsi |
-|---|---|
-| `noctalia-palette` | turunkan palet Material dari wallpaper aktif, render semua template |
-| `wallpaper-rotate` | ganti wallpaper (`--next`/`--prev`/`--random`) + palette + lock screen + background login |
-| `sddm-theme-sync` | sinkron tema SDDM (background blur + `theme.conf` dari palet) |
-| `mem-mode` | `hemat` / `penuh` / `status` — mode memori |
-| `wallpaper-picker` | pilih wallpaper lewat fuzzel |
-| `cliphist-fuzzel` | riwayat clipboard lewat fuzzel |
+```
+  ~/Pictures/Wallpaper/*
+          │
+          │  noctalia-palette
+          ▼
+  ~/.config/noctalia/palettes/Wallpaper.json     Material 3, m3-content, dark
+          │
+          │  noctalia msg templates-apply
+          ▼
+  ┌──────────────────────────────────────────────────────────┐
+  │ GTK 3/4 · Qt5/6 · Alacritty · niri · mako · fuzzel       │
+  │ btop · swaylock · Vesktop                                │
+  └──────────────────────────────────────────────────────────┘
+          │
+          │  sddm-theme-sync  (blur + dim wallpaper, theme.conf)
+          ▼
+  /var/lib/noctalia-greeter/themes/noctalia/     layar login
+```
 
-## Keybind penting
-
-| Keybind | Aksi |
-|---|---|
-| `Mod+Space` | launcher (fuzzel) |
-| `Mod+Shift+M` | mode hemat memori |
-| `Mod+Ctrl+M` | status memori |
-| `Mod+Shift+D` | toggle desktop widgets |
-| `Mod+Alt+D` | edit layout desktop widgets |
-| `Mod+Shift+L` | lock screen |
+`$HOME` biasanya bermode `700`, jadi user `sddm` tidak bisa membacanya.
+Karena itu background login di-*bake* ke `/var/lib/noctalia-greeter/`
+(world-readable), bukan dibaca langsung dari home user.
 
 ---
 
@@ -169,44 +142,105 @@ timeout 8 sddm-greeter --test-mode --theme /var/lib/noctalia-greeter/themes/noct
 
 ```
 .
-├── install.sh                  # instalasi otomatis penuh
-├── bootstrap.sh                # pasang file $HOME
+├── install.sh                    # instalasi otomatis penuh
+├── uninstall.sh                  # copot file rice (paket tidak dihapus)
+├── bootstrap.sh                  # pasang file $HOME atau setup sistem
 ├── packages/
-│   ├── rice.txt                # paket minimal rice
-│   ├── aur.txt                 # paket AUR
-│   ├── explicit.txt            # semua paket mesin lama (referensi)
+│   ├── rice.txt                  # paket inti
+│   ├── apps.txt                  # aplikasi GUI opsional
+│   ├── aur.txt                   # aplikasi AUR opsional
+│   ├── explicit.txt              # snapshot mesin lama — referensi saja
 │   └── install-packages.sh
 ├── system/
-│   ├── setup-system.sh         # SDDM, mask indexer, gsettings (sudo)
-│   └── sddm.conf.d/20-theme.conf
+│   └── setup-system.sh           # grup, SDDM, service, fish (sudo)
 ├── home/
-│   ├── .config/                # niri, noctalia, alacritty, fuzzel, mako,
-│   │                           # swaylock, gtk3/4, qt5/6, fish, Altus, btop
-│   ├── .local/bin/             # skrip rice
-│   └── .local/share/noctalia-greeter/theme/   # tema SDDM + font + OFL
+│   ├── .config/                  # niri, Noctalia, Alacritty, fuzzel, mako,
+│   │                             # swaylock, GTK, Qt, fish, btop, systemd user
+│   ├── .local/bin/               # skrip runtime rice
+│   └── .local/share/
+│       ├── noctalia/plugins/     # plugin Noctalia yang di-vendor
+│       └── noctalia-greeter/     # tema SDDM + font + OFL
+├── tests/
+│   ├── validate.sh
+│   └── fixtures/                 # output niri untuk tes layout
 ├── docs/
-│   ├── CHANGES.md              # catatan perubahan di mesin lama
+│   ├── INSTALL.md
+│   ├── CONFIG.md
+│   ├── SDDM.md
+│   ├── TROUBLESHOOTING.md
+│   ├── OPTIONAL.md
 │   └── screenshots/
-└── README.md
+├── CHANGELOG.md
+├── THIRD_PARTY_NOTICES.md
+└── LICENSE
 ```
 
 ---
 
-## Catatan teknis
+## Service systemd user
 
-- **Font**: `MesloLGS Nerd Font Mono` dari paket `ttf-meslo-nerd`;
-  `DotGothic16` di-bundle di folder tema dan dimuat via `FontLoader` QML —
-  tidak perlu di-install ke sistem.
-- **SDDM**: tema di `/var/lib/noctalia-greeter/themes/noctalia`, didaftarkan lewat
-  `/etc/sddm.conf.d/20-theme.conf`. Direktori dimiliki user (bukan root) supaya
-  wallpaper bisa diganti tanpa sudo.
-- **Hemat RAM (8 GB)**: `localsearch-3.service` di-mask, AnyDesk autostart dimatikan,
-  zram zstd + systemd-oomd aktif.
-- **Close-to-tray**: Altus (`closeToTray`, `trayIcon`) dan Vesktop.
-- **Backup**: bootstrap menyimpan config lama di `~/.dotfiles-backup/<timestamp>/`.
+| Unit | Fungsi |
+|---|---|
+| `noctalia.service` | bar, widget desktop, launcher |
+| `mako.service` | notifikasi |
+| `swaybg.service` | daemon wallpaper |
+| `rice-first-run.service` | first-run + adaptasi layout monitor setiap login |
+| `wallpaper-rotate.timer` | rotasi wallpaper harian |
+
+Service lain yang dijalankan niri saat startup: `swayosd-server`,
+`polkit-gnome`, `swayidle`, dan `wl-paste` untuk cliphist.
+
+---
+
+## Keybind penting
+
+| Keybind | Aksi |
+|---|---|
+| `Mod+Space` | launcher (fuzzel) |
+| `Mod+Return` | terminal (Alacritty) |
+| `Mod+Shift+C` | control center |
+| `Mod+Shift+W` | pilih wallpaper |
+| `Mod+Ctrl+W` | wallpaper berikutnya |
+| `Mod+Shift+M` | mode hemat memori |
+| `Mod+Ctrl+M` | status memori |
+| `Mod+Shift+D` | toggle desktop widgets |
+| `Mod+Alt+D` | edit layout desktop widgets |
+| `Mod+Shift+L` | lock screen |
+| `Mod+V` | riwayat clipboard |
+
+Daftar lengkap ada di `home/.config/niri/cfg/keybinds.kdl`.
+
+---
+
+## Dokumentasi
+
+- [Instalasi dan pemasangan manual](docs/INSTALL.md)
+- [Konfigurasi, palet, service, dan layout monitor](docs/CONFIG.md)
+- [Model keamanan dan perawatan tema SDDM](docs/SDDM.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Aplikasi dan tool opsional](docs/OPTIONAL.md)
+- [Catatan perubahan](CHANGELOG.md)
+
+---
+
+## Catatan
+
+- `packages/explicit.txt` adalah snapshot `pacman -Qe` dari mesin lama. Isinya
+  termasuk kernel, driver, dan aplikasi pribadi. **Jangan pasang otomatis.**
+- Tool lama seperti `ns`, `nocatoo`, `noctoprevi`, `archpurge`, dan `fixwall`
+  tidak termasuk rice ini. Kalau masih dipakai, pasang dan rawat terpisah —
+  lihat [docs/OPTIONAL.md](docs/OPTIONAL.md).
+- Auto-update plugin Noctalia dimatikan supaya tampilan reproducible. Update
+  manual kalau memang mau.
+- Diuji pada niri 26.04, Noctalia 5.3.0, SDDM 0.21, dan fish 4.9 di CachyOS.
+  `./install.sh` tetap menjalankan `niri validate` dan
+  `noctalia config validate` supaya ketahuan kalau versi baru berubah.
+
+---
 
 ## Lisensi
 
-Config dan skrip: bebas dipakai (MIT).
-Font **DotGothic16**: SIL Open Font License 1.1 — lihat
-`home/.local/share/noctalia-greeter/theme/OFL.txt`.
+Kode dan konfigurasi repo ini: MIT — lihat [LICENSE](LICENSE).
+
+Plugin pihak ketiga, font DotGothic16, dan komponen lain punya lisensi
+masing-masing. Lihat [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

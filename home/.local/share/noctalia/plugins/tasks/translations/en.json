@@ -1,0 +1,16 @@
+{
+  "settings": {
+    "folder": {
+      "label": "Task folder",
+      "description": "Folder containing todo.json (the To Do plugin store)."
+    },
+    "title": {
+      "label": "Card title",
+      "description": "Small title shown at the top right of the card."
+    },
+    "panel_id": {
+      "label": "Panel entry id",
+      "description": "Panel opened when the card is clicked."
+    }
+  }
+}

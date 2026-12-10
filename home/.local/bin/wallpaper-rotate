@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 
 wallpaper_dir="${WALLPAPER_DIR:-$HOME/Pictures/Wallpaper}"
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
@@ -30,28 +31,58 @@ mapfile -t wallpapers < <(
         -print | sort
 )
 
-if [ "${#wallpapers[@]}" -eq 0 ]; then
-    echo "Tidak ada wallpaper di $wallpaper_dir" >&2
-    exit 1
-fi
+require_wallpapers() {
+    if [ "${#wallpapers[@]}" -eq 0 ]; then
+        echo "Tidak ada wallpaper di $wallpaper_dir" >&2
+        exit 1
+    fi
+}
 
 current_wallpaper() {
     if [ -r "$state_file" ]; then
         cat "$state_file"
-    else
-        printf '%s\n' "${wallpapers[0]}"
+        return 0
     fi
+    if [ "${#wallpapers[@]}" -gt 0 ]; then
+        printf '%s\n' "${wallpapers[0]}"
+        return 0
+    fi
+    return 1
+}
+
+index_of() {
+    local current="$1" i
+    for i in "${!wallpapers[@]}"; do
+        if [ "${wallpapers[$i]}" = "$current" ]; then
+            printf '%s\n' "$i"
+            return 0
+        fi
+    done
+    printf '%s\n' "-1"
 }
 
 next_wallpaper() {
     local current="$1" i
-    for i in "${!wallpapers[@]}"; do
-        if [ "${wallpapers[$i]}" = "$current" ]; then
-            printf '%s\n' "${wallpapers[$(( (i + 1) % ${#wallpapers[@]} ))]}"
-            return 0
-        fi
-    done
-    printf '%s\n' "${wallpapers[0]}"
+    i="$(index_of "$current")"
+    if [ "$i" -lt 0 ]; then
+        printf '%s\n' "${wallpapers[0]}"
+    else
+        printf '%s\n' "${wallpapers[$(( (i + 1) % ${#wallpapers[@]} ))]}"
+    fi
+}
+
+prev_wallpaper() {
+    local current="$1" i
+    i="$(index_of "$current")"
+    if [ "$i" -lt 0 ]; then
+        printf '%s\n' "${wallpapers[0]}"
+    else
+        printf '%s\n' "${wallpapers[$(( (i - 1 + ${#wallpapers[@]}) % ${#wallpapers[@]} ))]}"
+    fi
+}
+
+random_wallpaper() {
+    printf '%s\n' "${wallpapers[$((RANDOM % ${#wallpapers[@]}))]}"
 }
 
 update_lock_wallpaper() {
@@ -63,7 +94,7 @@ update_lock_wallpaper() {
         # background-panel option; the ring itself stays live and centered.
         # Colors come from the active palette so the lock screen matches the shell.
         local surface primary on_surface
-        surface="$(pal surface '#121411')"
+        surface="$(pal mSurface '#121411')"
         primary="$(pal mPrimary '#b4cea1')"
         on_surface="$(pal mOnSurface '#e3e3dd')"
 
@@ -97,22 +128,25 @@ apply_wallpaper() {
     if ! systemctl --user restart swaybg.service >/dev/null 2>&1; then
         systemctl --user stop swaybg.service >/dev/null 2>&1 || true
         pkill -x swaybg 2>/dev/null || true
-        if command -v setsid >/dev/null 2>&1; then
-            setsid -f /usr/bin/swaybg -i "$file" -m fill >/dev/null 2>&1 || true
-        else
-            nohup /usr/bin/swaybg -i "$file" -m fill >/dev/null 2>&1 &
+        if command -v swaybg >/dev/null 2>&1; then
+            if command -v setsid >/dev/null 2>&1; then
+                setsid -f swaybg -i "$file" -m fill >/dev/null 2>&1 || true
+            else
+                nohup swaybg -i "$file" -m fill >/dev/null 2>&1 &
+            fi
         fi
     fi
 
     # Satu sumber warna: palette Noctalia diturunkan dari wallpaper ini,
-    # lalu semua template (GTK, Qt, alacritty, niri, mako, fuzzel, swaylock) dirender ulang.
+    # lalu semua template (GTK, Qt, alacritty, niri, mako, fuzzel, btop,
+    # swaylock) dirender ulang.
     if command -v noctalia-palette >/dev/null 2>&1; then
         noctalia-palette "$file" || true
     fi
 
     # Background login ikut wallpaper aktif (blur + gelap).
-    if command -v sddm-theme-wallpaper-hook >/dev/null 2>&1; then
-        sddm-theme-wallpaper-hook >/dev/null 2>&1 || true
+    if command -v sddm-theme-sync >/dev/null 2>&1; then
+        sddm-theme-sync >/dev/null 2>&1 || true
     fi
 
     update_lock_wallpaper "$file"
@@ -122,12 +156,19 @@ apply_wallpaper() {
 
 case "${1:-next}" in
     --current)
-        current_wallpaper
+        current_wallpaper || {
+            echo "Belum ada wallpaper aktif di $state_file" >&2
+            exit 1
+        }
         ;;
     --lock-only)
-        lock_source="${2:-$(current_wallpaper)}"
-        if [ ! -f "$lock_source" ]; then
-            echo "File wallpaper tidak ditemukan: $lock_source" >&2
+        if [ -n "${2:-}" ]; then
+            lock_source="$2"
+        else
+            lock_source="$(current_wallpaper || true)"
+        fi
+        if [ -z "$lock_source" ] || [ ! -f "$lock_source" ]; then
+            echo "File wallpaper tidak ditemukan: ${lock_source:-<kosong>}" >&2
             exit 1
         fi
         update_lock_wallpaper "$(realpath "$lock_source")"
@@ -140,17 +181,29 @@ case "${1:-next}" in
         apply_wallpaper "$(realpath "$2")"
         ;;
     --dry-run)
+        require_wallpapers
         next_wallpaper "$(current_wallpaper)"
         ;;
+    --prev|prev)
+        require_wallpapers
+        apply_wallpaper "$(prev_wallpaper "$(current_wallpaper)")"
+        ;;
+    --random|random)
+        require_wallpapers
+        apply_wallpaper "$(random_wallpaper)"
+        ;;
     --next|next)
+        require_wallpapers
         apply_wallpaper "$(next_wallpaper "$(current_wallpaper)")"
         ;;
     -h|--help)
         cat <<EOF
-Pakai: wallpaper-rotate [--current|--next|next|--set PATH|--lock-only [PATH]|--dry-run]
+Pakai: wallpaper-rotate [--current|--next|next|--prev|prev|--random|random|--set PATH|--lock-only [PATH]|--dry-run]
 
   --current        cetak wallpaper aktif
   --next           ganti ke wallpaper berikutnya (default)
+  --prev           ganti ke wallpaper sebelumnya
+  --random         ganti ke wallpaper acak
   --set PATH       pasang wallpaper tertentu
   --lock-only PATH regenerasi lock-current.jpg tanpa mengganti wallpaper
   --dry-run        cetak wallpaper berikutnya tanpa mengganti

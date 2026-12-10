@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 wallpaper_dir="${WALLPAPER_DIR:-$HOME/Pictures/Wallpaper}"
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
-state_file="$state_dir/wallpaper.current"
 
 notify() {
     if command -v notify-send >/dev/null 2>&1; then
@@ -31,7 +31,7 @@ for file in "${wallpapers[@]}"; do
 done
 
 if ! command -v fuzzel >/dev/null 2>&1; then
-    exec /home/fichela/.local/bin/wallpaper-rotate --next
+    exec "$script_dir/wallpaper-rotate" --next
 fi
 
 choice="$(
@@ -47,7 +47,7 @@ if [ -z "$selected" ] || [ ! -f "$selected" ]; then
     exit 1
 fi
 
-if ! /home/fichela/.local/bin/wallpaper-rotate --set "$selected"; then
+if ! "$script_dir/wallpaper-rotate" --set "$selected"; then
     notify "Gagal mengganti wallpaper" "$choice"
     exit 1
 fi

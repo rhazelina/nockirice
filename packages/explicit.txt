@@ -1,3 +1,13 @@
+# ============================================================================
+#  REFERENSI SAJA — JANGAN DIPASANG OTOMATIS.
+#
+#  Ini snapshot `pacman -Qe` dari mesin lama (termasuk base, kernel, driver,
+#  dan aplikasi pribadi). Daftar ini tidak dipakai installer. Untuk paket
+#  yang benar-benar dibutuhkan rice, lihat rice.txt + apps.txt.
+#
+#  Cetak daftar ini: ./packages/install-packages.sh --reference
+# ============================================================================
+
 7zip
 accountsservice
 adw-gtk-theme
@@ -11,7 +21,6 @@ android-tools
 antigravity
 antigravity-cli
 antigravity-ide
-anydesk-bin
 aspnet-runtime-10.0
 awesome-terminal-fonts
 base

@@ -1,3 +1,9 @@
-function altus --wraps=/home/fichela/Applications/Altus.AppImage --description 'alias altus=/home/fichela/Applications/Altus.AppImage'
-    /home/fichela/Applications/Altus.AppImage $argv
+function altus --description 'Jalankan Altus AppImage kalau ada'
+    set -l app "$HOME/Applications/Altus.AppImage"
+    if test -x "$app"
+        "$app" $argv
+    else
+        echo "Altus tidak ditemukan di $app" >&2
+        return 1
+    end
 end

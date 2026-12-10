@@ -2,7 +2,7 @@
 # Jangan diedit manual: ubah di ~/.config/noctalia/templates/swaylock-config
 # lalu jalankan `noctalia msg templates-apply`.
 
-image=/home/fichela/.local/share/wallpapers/lock-current.jpg
+# image= ditambahkan otomatis oleh noctalia-palette.
 scaling=fill
 color=#171211
 

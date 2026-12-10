@@ -1,0 +1,7 @@
+# swayidle — lock setelah 10 menit idle, suspend setelah 30 menit.
+# Tidak memakai -w supaya timer suspend tidak tertahan proses lain.
+# Lock juga dipaksa sebelum sleep.
+
+timeout 600 "swaylock -f"
+timeout 1800 "swaylock -f && systemctl suspend"
+before-sleep "swaylock -f"

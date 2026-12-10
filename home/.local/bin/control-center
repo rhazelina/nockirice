@@ -8,6 +8,13 @@ notify() {
     fi
 }
 
+need() {
+    if ! command -v "$1" >/dev/null 2>&1; then
+        notify "Tidak tersedia" "$1 tidak terpasang"
+        return 1
+    fi
+}
+
 choice="$(
     printf '%s\n' \
         'Volume +5%' \
@@ -23,85 +30,86 @@ choice="$(
         'Choose wallpaper' \
         'Next wallpaper' \
         'Regenerate theme' \
+        'Adapt layout to monitor' \
         'Reload bar' \
         'Reload niri' \
+        'Rice doctor' \
         'Lock' \
         'Power menu' \
-        | fuzzel --dmenu --prompt 'Control Center  ' --lines 17 --width 32
+        | fuzzel --dmenu --prompt 'Control Center  ' --lines 19 --width 34
 )" || exit 0
 
 case "$choice" in
-    'Volume +5%')
-        swayosd-client --output-volume +5
-        ;;
-    'Volume -5%')
-        swayosd-client --output-volume -5
-        ;;
-    'Volume mute')
-        swayosd-client --output-volume mute-toggle
-        ;;
-    'Mic mute')
-        swayosd-client --input-volume mute-toggle
-        ;;
-    'Brightness +5%')
-        swayosd-client --brightness +5
-        ;;
-    'Brightness -5%')
-        swayosd-client --brightness -5
-        ;;
+    'Volume +5%')       need swayosd-client && swayosd-client --output-volume +5 ;;
+    'Volume -5%')       need swayosd-client && swayosd-client --output-volume -5 ;;
+    'Volume mute')      need swayosd-client && swayosd-client --output-volume mute-toggle ;;
+    'Mic mute')         need swayosd-client && swayosd-client --input-volume mute-toggle ;;
+    'Brightness +5%')   need swayosd-client && swayosd-client --brightness +5 ;;
+    'Brightness -5%')   need swayosd-client && swayosd-client --brightness -5 ;;
+
     'Wi-Fi on/off')
-        if nmcli radio wifi | grep -q '^enabled'; then
-            nmcli radio wifi off
-            notify 'Wi-Fi dimatikan'
-        else
-            nmcli radio wifi on
-            notify 'Wi-Fi dinyalakan'
+        if need nmcli; then
+            if grep -q '^enabled' <<<"$(nmcli radio wifi)"; then
+                nmcli radio wifi off
+                notify 'Wi-Fi dimatikan'
+            else
+                nmcli radio wifi on
+                notify 'Wi-Fi dinyalakan'
+            fi
         fi
         ;;
     'Bluetooth on/off')
-        if bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
-            bluetoothctl power off
-            notify 'Bluetooth dimatikan'
-        else
-            bluetoothctl power on
-            notify 'Bluetooth dinyalakan'
+        if need bluetoothctl; then
+            if grep -q 'Powered: yes' <<<"$(bluetoothctl show 2>/dev/null)"; then
+                bluetoothctl power off
+                notify 'Bluetooth dimatikan'
+            else
+                bluetoothctl power on
+                notify 'Bluetooth dinyalakan'
+            fi
         fi
         ;;
-    'Audio settings')
-        pavucontrol
-        ;;
+    'Audio settings')   need pavucontrol && pavucontrol ;;
     'Screenshot area')
-        geometry="$(slurp)" || exit 0
-        grim -g "$geometry" - | wl-copy
-        notify 'Screenshot disalin ke clipboard'
+        if need slurp && need grim && need wl-copy; then
+            geometry="$(slurp)" || exit 0
+            grim -g "$geometry" - | wl-copy
+            notify 'Screenshot disalin ke clipboard'
+        fi
         ;;
-    'Choose wallpaper')
-        wallpaper-picker
-        ;;
-    'Next wallpaper')
-        wallpaper-rotate
-        ;;
+    'Choose wallpaper') need wallpaper-picker && wallpaper-picker ;;
+    'Next wallpaper')   need wallpaper-rotate && wallpaper-rotate ;;
     'Regenerate theme')
         wallpaper="$(wallpaper-rotate --current 2>/dev/null || true)"
-        if [ -n "$wallpaper" ] && [ -f "$wallpaper" ]; then
-            matugen image "$wallpaper" --prefer value --quiet
+        if [ -n "$wallpaper" ] && [ -f "$wallpaper" ] && command -v noctalia-palette >/dev/null 2>&1; then
+            noctalia-palette "$wallpaper"
             notify 'Tema diperbarui dari wallpaper'
         else
             notify 'Wallpaper aktif tidak ditemukan'
         fi
         ;;
+    'Adapt layout to monitor')
+        if need rice-display-setup; then
+            rice-display-setup && notify 'Layout widget disesuaikan'
+        fi
+        ;;
     'Reload bar')
-        noctalia msg config-reload
-        notify 'Noctalia dimuat ulang'
+        if need noctalia; then
+            noctalia msg config-reload
+            notify 'Noctalia dimuat ulang'
+        fi
         ;;
     'Reload niri')
-        niri msg action load-config-file
-        notify 'Konfigurasi niri dimuat ulang'
+        if need niri; then
+            niri msg action load-config-file
+            notify 'Konfigurasi niri dimuat ulang'
+        fi
         ;;
-    'Lock')
-        swaylock
+    'Rice doctor')
+        if command -v rice-doctor >/dev/null 2>&1; then
+            alacritty -e rice-doctor 2>/dev/null || rice-doctor
+        fi
         ;;
-    'Power menu')
-        wlogout
-        ;;
+    'Lock')         need swaylock && swaylock ;;
+    'Power menu')   need wlogout && wlogout ;;
 esac

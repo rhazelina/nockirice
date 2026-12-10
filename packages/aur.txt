@@ -1,9 +1,10 @@
+# Aplikasi AUR opsional. Tidak dipasang otomatis.
+# Butuh paru/yay dan hanya dipasang kalau kamu memilihnya di install.sh.
 aionui-bin
 android-studio
 antigravity
 antigravity-cli
 antigravity-ide
-anydesk-bin
 flutter-bin
 google-chrome
 spotify

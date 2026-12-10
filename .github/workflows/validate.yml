@@ -1,0 +1,51 @@
+name: validate
+
+on:
+  push:
+    branches:
+      - main
+      - "rice/**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arch:
+    name: Arch Linux
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --user root
+
+    steps:
+      - name: Update system and install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed --disable-download-timeout \
+            git \
+            shellcheck \
+            jq \
+            python \
+            diffutils \
+            niri \
+            noctalia \
+            sudo
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create unprivileged test user
+        run: |
+          useradd -m -s /bin/bash tester
+          printf 'tester ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/tester
+          chmod 0440 /etc/sudoers.d/tester
+
+      - name: Run validation
+        run: |
+          chown -R tester:tester "$GITHUB_WORKSPACE"
+          su - tester -c "cd '$GITHUB_WORKSPACE' && ./tests/validate.sh"

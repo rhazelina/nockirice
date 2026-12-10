@@ -3,12 +3,14 @@
 #
 # Ambil warna dari wallpaper aktif, tulis sebagai palette Noctalia
 # (~/.config/noctalia/palettes/Wallpaper.json), lalu minta Noctalia
-# me-render ulang semua template (GTK, Qt, alacritty, niri, mako, fuzzel, ...).
+# me-render ulang semua template (GTK, Qt, alacritty, niri, mako, fuzzel,
+# btop, swaylock, ...).
 #
 # Pakai: noctalia-palette [IMAGE]
 #        IMAGE kosong = pakai wallpaper aktif (~/.local/state/wallpaper.current)
 
 set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
 palette_dir="${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/palettes"
@@ -26,10 +28,19 @@ if [ -z "$image" ] || [ ! -f "$image" ]; then
     exit 1
 fi
 
+command -v noctalia >/dev/null 2>&1 || {
+    echo "noctalia-palette: perintah noctalia tidak ditemukan" >&2
+    exit 1
+}
+command -v python3 >/dev/null 2>&1 || {
+    echo "noctalia-palette: python3 tidak ditemukan" >&2
+    exit 1
+}
+
 mkdir -p "$palette_dir"
 
-tmp_raw="$(mktemp /tmp/noctalia-palette.XXXXXX.json)"
-tmp_out="$(mktemp /tmp/noctalia-palette.XXXXXX.palette.json)"
+tmp_raw="$(mktemp "${TMPDIR:-/tmp}/noctalia-palette.XXXXXX.json")"
+tmp_out="$(mktemp "${TMPDIR:-/tmp}/noctalia-palette.XXXXXX.palette.json")"
 trap 'rm -f "$tmp_raw" "$tmp_out"' EXIT
 
 noctalia theme "$image" --scheme "$scheme" --both -o "$tmp_raw" 2>/dev/null
@@ -115,5 +126,18 @@ install -m 0644 "$tmp_raw" "$token_state/theme-tokens.json"
 noctalia msg color-scheme-set custom Wallpaper >/dev/null 2>&1 || true
 noctalia msg config-reload >/dev/null 2>&1 || true
 noctalia msg templates-apply >/dev/null 2>&1 || true
+
+# Template swaylock memakai path absolut. Pastikan tetap menunjuk ke gambar
+# lock yang dibuat wallpaper-rotate, bukan path user lama.
+swaylock_config="${XDG_CONFIG_HOME:-$HOME/.config}/swaylock/config"
+if [ -f "$swaylock_config" ]; then
+    lock_image="${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers/lock-current.jpg"
+    if grep -q '^image=' "$swaylock_config"; then
+        sed -i "s|^image=.*|image=$lock_image|" "$swaylock_config"
+    else
+        printf '\n# Lock screen image (ditambahkan noctalia-palette)\nimage=%s\n' \
+            "$lock_image" >> "$swaylock_config"
+    fi
+fi
 
 echo "palette: Wallpaper (dari $(basename "$image"), skema $scheme)"
