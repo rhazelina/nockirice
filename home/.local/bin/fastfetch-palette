@@ -1,50 +1,54 @@
-#!/usr/bin/env python3
-"""fastfetch-palette — cetak swatch warna palet aktif untuk modul Command fastfetch."""
-import json
-import os
-import sys
+#!/usr/bin/env bash
+# fastfetch-palette — cetak swatch warna palet aktif untuk modul Command fastfetch.
+set -euo pipefail
 
-state = os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state"))
-candidates = [
-    os.path.join(state, "noctalia", "theme-tokens.json"),
-    os.path.expanduser("~/.config/noctalia/palettes/Wallpaper.json"),
-]
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
+src=""
+for candidate in \
+    "$state_dir/noctalia/theme-tokens.json" \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/palettes/Wallpaper.json"; do
+    if [ -r "$candidate" ]; then
+        src="$candidate"
+        break
+    fi
+done
 
-# (token Material lengkap, token palet Noctalia 16-role, fallback)
-spec = [
-    ("primary", "mPrimary", "#9ccdec"),
-    ("secondary", "mSecondary", "#b6c9d7"),
-    ("tertiary", "mTertiary", "#debaed"),
-    ("error", "mError", "#ffb4ab"),
-    ("primary_container", "mPrimaryContainer", "#30637e"),
-    ("secondary_container", "mSecondaryContainer", "#3a4b56"),
-    ("surface_bright", "mSurface", "#37393b"),
-    ("outline", "mOutline", "#8b9297"),
-]
+color_of() {
+    # $1 token lengkap, $2 token pendek, $3 fallback hex
+    if [ -n "$src" ]; then
+        jq -r --arg a "$1" --arg b "$2" --arg d "$3" \
+            '.dark[$a] // .dark[$b] // $d' "$src" 2>/dev/null || printf '%s' "$3"
+    else
+        printf '%s' "$3"
+    fi
+}
 
-dark = {}
-for path in candidates:
-    try:
-        with open(path) as fh:
-            dark = json.load(fh).get("dark", {})
-        if dark:
-            break
-    except Exception:
-        continue
+swatch() {
+    local hex="${1#\#}" r g b
+    r=$((16#${hex:0:2}))
+    g=$((16#${hex:2:2}))
+    b=$((16#${hex:4:2}))
+    printf '\033[48;2;%s;%s;%sm  \033[0m' "$r" "$g" "$b"
+}
 
+out=""
+while read -r full short fallback; do
+    [ -n "${full:-}" ] || continue
+    block="$(swatch "$(color_of "$full" "$short" "$fallback")")"
+    if [ -z "$out" ]; then
+        out="$block"
+    else
+        out="$out $block"
+    fi
+done <<'EOF'
+primary mPrimary #9ccdec
+secondary mSecondary #b6c9d7
+tertiary mTertiary #debaed
+error mError #ffb4ab
+primary_container mPrimaryContainer #30637e
+secondary_container mSecondaryContainer #3a4b56
+surface_bright mSurface #37393b
+outline mOutline #8b9297
+EOF
 
-def rgb(hex_color):
-    h = hex_color.lstrip("#")
-    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
-
-
-out = []
-for full, short, fallback in spec:
-    value = dark.get(full) or dark.get(short) or fallback
-    try:
-        r, g, b = rgb(value)
-    except Exception:
-        continue
-    out.append(f"\x1b[48;2;{r};{g};{b}m  \x1b[0m")
-
-sys.stdout.write(" ".join(out))
+printf '%s' "$out"

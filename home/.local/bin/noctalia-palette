@@ -122,6 +122,15 @@ token_state="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia"
 mkdir -p "$token_state"
 install -m 0644 "$tmp_raw" "$token_state/theme-tokens.json"
 
+# Sinkronkan warna kunci fastfetch dengan aksen palet aktif.
+ff_config="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/config.jsonc"
+if [ -f "$ff_config" ]; then
+    ff_accent="$(jq -r '.dark.primary // empty' "$tmp_raw" 2>/dev/null || true)"
+    if [ -n "$ff_accent" ]; then
+        sed -i -E "s/\"keys\": \"[^\"]*\"/\"keys\": \"$ff_accent\"/" "$ff_config"
+    fi
+fi
+
 # Beri tahu Noctalia: pakai palette "Wallpaper", lalu render semua template.
 noctalia msg color-scheme-set custom Wallpaper >/dev/null 2>&1 || true
 noctalia msg config-reload >/dev/null 2>&1 || true
