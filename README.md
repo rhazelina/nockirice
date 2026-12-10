@@ -43,6 +43,41 @@ menjalankan satu perintah.
 
 ---
 
+## Tampilan
+
+Desktop widgets di workspace kosong — jam, cuaca, kalender, media, tasks,
+monitor sistem, baterai, dan volume, semua memakai palet wallpaper aktif.
+
+<p align="center">
+  <img src="docs/screenshots/widgets.webp" alt="Desktop widgets Noctalia" width="880">
+</p>
+
+Terminal dengan fastfetch retro pixel — logo blok bulan sabit + CACHYOS,
+kunci modul pendek, dan swatch palet aktif di baris PALETTE.
+
+<p align="center">
+  <img src="docs/screenshots/terminal.webp" alt="Fastfetch retro pixel" width="880">
+</p>
+
+Launcher fuzzel dan notifikasi mako:
+
+<p align="center">
+  <img src="docs/screenshots/launcher.webp" alt="Launcher fuzzel" width="560">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/notification.webp" alt="Notifikasi mako" width="880">
+</p>
+
+Layar login SDDM kustom — jam DotGothic, kanji 現在時刻, tanggal Jepang +
+Indonesia, dengan skala font responsif:
+
+<p align="center">
+  <img src="docs/screenshots/sddm.webp" alt="Layar login SDDM noctalia" width="880">
+</p>
+
+---
+
 ## Persyaratan
 
 - Arch Linux atau CachyOS (distro lain ditolak dengan pesan jelas).
