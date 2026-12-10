@@ -6,7 +6,7 @@
 polkit_agent            = false
 setup_wizard_enabled    = false
 settings_show_advanced  = true
-clipboard_enabled       = true
+clipboard_enabled       = false
 time_format             = "{:%H:%M}"
 date_format             = "%A, %d %B %Y"
 
@@ -134,7 +134,7 @@ widget_spacing  = 6
 
 [[bar.main.capsule_group]]
 id              = "mid"
-members         = ["media", "clock", "audio_visualizer"]
+members         = ["media", "clock"]
 enabled         = true
 fill            = "surface_variant"
 padding         = 10
@@ -144,7 +144,7 @@ widget_spacing  = 8
 
 [[bar.main.capsule_group]]
 id              = "status"
-members         = ["notifications", "clipboard", "network", "volume", "brightness"]
+members         = ["notifications", "network", "volume", "brightness"]
 enabled         = true
 fill            = "surface_variant"
 padding         = 8
@@ -212,15 +212,8 @@ hide_when_no_media = true
 type   = "clock"
 format = "{:%H:%M}"
 
-[widget.audio_visualizer]
-type   = "audio_visualizer"
-color  = "primary"
-
 [widget.notifications]
 type = "notifications"
-
-[widget.clipboard]
-type = "clipboard"
 
 [widget.network]
 type       = "network"
