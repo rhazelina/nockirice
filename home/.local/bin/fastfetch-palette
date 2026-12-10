@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""fastfetch-palette — cetak swatch warna palet aktif untuk modul Command fastfetch."""
+import json
+import os
+import sys
+
+state = os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state"))
+candidates = [
+    os.path.join(state, "noctalia", "theme-tokens.json"),
+    os.path.expanduser("~/.config/noctalia/palettes/Wallpaper.json"),
+]
+
+# (token Material lengkap, token palet Noctalia 16-role, fallback)
+spec = [
+    ("primary", "mPrimary", "#9ccdec"),
+    ("secondary", "mSecondary", "#b6c9d7"),
+    ("tertiary", "mTertiary", "#debaed"),
+    ("error", "mError", "#ffb4ab"),
+    ("primary_container", "mPrimaryContainer", "#30637e"),
+    ("secondary_container", "mSecondaryContainer", "#3a4b56"),
+    ("surface_bright", "mSurface", "#37393b"),
+    ("outline", "mOutline", "#8b9297"),
+]
+
+dark = {}
+for path in candidates:
+    try:
+        with open(path) as fh:
+            dark = json.load(fh).get("dark", {})
+        if dark:
+            break
+    except Exception:
+        continue
+
+
+def rgb(hex_color):
+    h = hex_color.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+out = []
+for full, short, fallback in spec:
+    value = dark.get(full) or dark.get(short) or fallback
+    try:
+        r, g, b = rgb(value)
+    except Exception:
+        continue
+    out.append(f"\x1b[48;2;{r};{g};{b}m  \x1b[0m")
+
+sys.stdout.write(" ".join(out))
