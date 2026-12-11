@@ -239,6 +239,7 @@ Waybar (bar), swaync (notifikasi), dan service lain yang dijalankan niri saat st
 | `Mod+Shift+M` | mode hemat memori |
 | `Mod+Ctrl+M` | status memori |
 | `Mod+Alt+L` | lock screen |
+| `Mod+Alt+K` | menu perintah (rice-menu) |
 | `Mod+V` | riwayat clipboard |
 
 Daftar lengkap ada di `home/.config/niri/cfg/keybinds.kdl`.

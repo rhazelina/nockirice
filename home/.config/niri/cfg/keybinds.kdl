@@ -13,6 +13,7 @@ binds {
     Mod+Return                          hotkey-overlay-title="Open Terminal: Alacritty" { spawn "alacritty"; }
     Mod+Space                           hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }
     Mod+CTRL+Return                     hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }
+    Mod+ALT+K                           hotkey-overlay-title="Menu perintah: rice-menu" { spawn "rice-menu"; }
     Mod+B                               hotkey-overlay-title="Open Browser: firefox" { spawn "firefox"; }
     Mod+Shift+L                         hotkey-overlay-title="Lock: swaylock" { spawn "swaylock"; }
     Mod+ALT+L                           hotkey-overlay-title="Lock: swaylock" { spawn "swaylock"; }

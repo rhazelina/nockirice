@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# rice-menu — menu perintah keyboard-first (fuzzel) untuk niri.
+# Pengganti dashboard: semua aksi on-demand, nol biaya idle.
+set -uo pipefail
+
+pick() {
+    fuzzel --dmenu --prompt="$1" 2>/dev/null
+}
+
+notify() {
+    notify-send -a "Menu" "$1" "${2:-}" || true
+}
+
+confirm() {
+    local choice
+    choice=$(printf 'Ya, %s\nBatal' "$1" | pick " Konfirmasi > ") || return 1
+    [ "$choice" = "Ya, $1" ]
+}
+
+screenshot_area() {
+    local dir="$HOME/Pictures/Screenshots" file
+    mkdir -p "$dir"
+    file="$dir/screenshot-$(date +%Y%m%d-%H%M%S).png"
+    local geo
+    geo=$(slurp) || return 0
+    grim -g "$geo" "$file" && wl-copy < "$file" && notify "Screenshot area disimpan" "$file"
+}
+
+screenshot_screen() {
+    local dir="$HOME/Pictures/Screenshots" file
+    mkdir -p "$dir"
+    file="$dir/screenshot-$(date +%Y%m%d-%H%M%S).png"
+    grim "$file" && wl-copy < "$file" && notify "Screenshot layar disimpan" "$file"
+}
+
+main() {
+    local choice
+    choice=$(pick " Menu > " <<'MENU'
+Monitor: Fokus kiri
+Monitor: Fokus kanan
+Workspace: Pindah ke monitor kiri
+Workspace: Pindah ke monitor kanan
+Jendela: Kolom berikutnya
+Jendela: Kolom sebelumnya
+Media: Play/Pause
+Media: Berikutnya
+Media: Sebelumnya
+Screenshot: Area
+Screenshot: Layar penuh
+Tampilan: Toggle nightlight
+Tampilan: Toggle jeda idle
+Wallpaper: Berikutnya
+Sesi: Lock
+Sesi: Keluar
+Sesi: Suspend
+Sesi: Reboot
+Sesi: Matikan
+MENU
+) || exit 0
+
+    case "$choice" in
+        "Monitor: Fokus kiri") niri msg action focus-monitor-left ;;
+        "Monitor: Fokus kanan") niri msg action focus-monitor-right ;;
+        "Workspace: Pindah ke monitor kiri") niri msg action move-workspace-to-monitor-left ;;
+        "Workspace: Pindah ke monitor kanan") niri msg action move-workspace-to-monitor-right ;;
+        "Jendela: Kolom berikutnya") niri msg action focus-column-right ;;
+        "Jendela: Kolom sebelumnya") niri msg action focus-column-left ;;
+        "Media: Play/Pause") playerctl play-pause ;;
+        "Media: Berikutnya") playerctl next ;;
+        "Media: Sebelumnya") playerctl previous ;;
+        "Screenshot: Area") screenshot_area ;;
+        "Screenshot: Layar penuh") screenshot_screen ;;
+        "Tampilan: Toggle nightlight") nightlight-toggle toggle >/dev/null ;;
+        "Tampilan: Jeda idle (caffeine)") idle-toggle toggle >/dev/null ;;
+        "Wallpaper: Berikutnya") wallpaper-rotate --next ;;
+        "Sesi: Lock") swaylock & disown ;;
+        "Sesi: Keluar") confirm "keluar sesi" && niri msg action quit ;;
+        "Sesi: Suspend") confirm "suspend" && systemctl suspend ;;
+        "Sesi: Reboot") confirm "reboot" && systemctl reboot ;;
+        "Sesi: Matikan") confirm "matikan komputer" && systemctl poweroff ;;
+        *) ;;
+    esac
+}
+
+main

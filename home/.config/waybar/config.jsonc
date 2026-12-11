@@ -29,7 +29,7 @@
         "battery",
         "custom/nightlight",
         "custom/idle",
-        "tray"
+        "group/tray-drawer"
     ],
     "niri/workspaces": {
         "format": "{icon}",
@@ -140,6 +140,20 @@
         "icon-size": 17,
         "spacing": 10,
         "show-passive-items": true
+    },
+    "group/tray-drawer": {
+        "orientation": "horizontal",
+        "drawer": {
+            "transition-duration": 200
+        },
+        "modules": [
+            "custom/expand",
+            "tray"
+        ]
+    },
+    "custom/expand": {
+        "format": "❮",
+        "tooltip": false
     },
     "cpu": {
         "format": "CPU {usage}%",

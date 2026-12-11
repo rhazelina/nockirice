@@ -134,6 +134,21 @@ window#waybar {
     padding: 4px 14px;
 }
 
+#group-tray-drawer {
+    background: alpha(@surface_variant, 0.9);
+    border: 1px solid alpha(@outline, 0.45);
+    border-radius: 14px;
+    margin: 5px 2px;
+    padding: 4px 8px;
+}
+
+#group-tray-drawer #tray {
+    background: transparent;
+    border: none;
+    margin: 0;
+    padding: 0 4px;
+}
+
 tooltip {
     background: @surface_container;
     color: @on_surface;

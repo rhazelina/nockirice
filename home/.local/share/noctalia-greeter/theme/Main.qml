@@ -397,6 +397,15 @@ Rectangle {
                 }
             }
 
+            // indikator Caps Lock
+            Text {
+                visible: (typeof keyboard !== "undefined" && keyboard && keyboard.capsLock)
+                text: "Caps Lock aktif"
+                font.family: root.monoF
+                font.pixelSize: Math.round(12 * root.uiScale)
+                color: root.errorC
+            }
+
             // pesan galat
             Item {
                 width: parent.width

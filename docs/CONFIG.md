@@ -214,6 +214,7 @@ Keybind yang perlu diingat:
 | `Mod+Shift+M` | mem-mode hemat |
 | `Mod+Ctrl+M` | mem-mode status |
 | `Mod+Alt+L` | lock |
+| `Mod+Alt+K` | rice-menu |
 | `Mod+V` | clipboard history |
 | `Mod+Shift+Q` | wlogout |
 
