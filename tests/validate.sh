@@ -151,7 +151,7 @@ for script in \
     install.sh uninstall.sh bootstrap.sh packages/install-packages.sh \
     system/setup-system.sh home/.local/bin/cliphist-fuzzel \
     home/.local/bin/control-center home/.local/bin/mem-mode \
-    home/.local/bin/palette-generate home/.local/bin/waybar-notifications \
+    home/.local/bin/palette-generate home/.local/bin/waybar-weather home/.local/bin/waybar-updates \
     home/.local/bin/altus-launcher \
     home/.local/bin/rice-doctor home/.local/bin/rice-first-run \
     home/.local/bin/sddm-theme-sync home/.local/bin/swaybg-current \
@@ -167,7 +167,7 @@ done
 # ---------------------------------------------------------------------------
 head "7. Bar & palet"
 
-for f in home/.config/waybar/config.jsonc home/.config/waybar/style.css home/.config/matugen/config.toml home/.config/matugen/config-light.toml home/.local/bin/palette-generate home/.local/bin/waybar-notifications; do
+for f in home/.config/waybar/config.jsonc home/.config/waybar/style.css home/.config/matugen/config.toml home/.config/matugen/config-light.toml home/.local/bin/palette-generate home/.local/bin/waybar-weather home/.local/bin/waybar-updates; do
     if [ -f "$f" ]; then ok "ada $f"; else bad "tidak ada $f"; fi
 done
 

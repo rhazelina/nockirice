@@ -1,0 +1,116 @@
+@define-color surface_container #1d2022;
+@define-color surface_container_high #282a2c;
+@define-color surface_variant #41484d;
+@define-color on_surface #e2e2e5;
+@define-color on_surface_variant #c1c7cd;
+@define-color outline_variant #41484d;
+@define-color primary #9ccdec;
+@define-color on_primary #00344a;
+@define-color primary_container #31647f;
+@define-color on_primary_container #ffffff;
+@define-color error #ffb4ab;
+@define-color error_container #93000a;
+@define-color on_error_container #ffdad6;
+
+* {
+    font-family: "MesloLGS Nerd Font Mono", "Noto Sans", sans-serif;
+}
+
+.notification {
+    background: alpha(@surface_container_high, 0.97);
+    border: 1px solid @outline_variant;
+    border-radius: 14px;
+    margin: 6px 8px;
+    padding: 10px 12px;
+    color: @on_surface;
+}
+
+.notification.critical {
+    border-color: @error;
+}
+
+.summary {
+    font-weight: bold;
+    font-size: 14px;
+    color: @on_surface;
+}
+
+.body {
+    font-size: 12.5px;
+    color: @on_surface_variant;
+}
+
+.close-button {
+    background: @error_container;
+    color: @on_error_container;
+    border-radius: 12px;
+    min-width: 22px;
+    min-height: 22px;
+    margin-right: 4px;
+}
+
+.notification-action {
+    background: @primary_container;
+    color: @on_primary_container;
+    border-radius: 10px;
+    margin: 4px 2px;
+    padding: 4px 8px;
+}
+
+.notification-action:hover {
+    background: @primary;
+    color: @on_primary;
+}
+
+.control-center {
+    background: alpha(@surface_container, 0.97);
+    border: 1px solid @outline_variant;
+    border-radius: 16px;
+    color: @on_surface;
+    padding: 10px;
+}
+
+.widget-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: @on_surface;
+    margin: 2px 6px 10px;
+}
+
+.widget-title > button {
+    background: @surface_variant;
+    color: @on_surface;
+    border-radius: 10px;
+    padding: 4px 10px;
+}
+
+.widget-title > button:hover {
+    background: @primary_container;
+    color: @on_primary_container;
+}
+
+.widget-dnd {
+    margin: 2px 6px 10px;
+    color: @on_surface_variant;
+}
+
+.widget-dnd > switch {
+    background: @surface_variant;
+    border-radius: 12px;
+}
+
+.widget-dnd > switch:checked {
+    background: @primary;
+}
+
+.widget-volume,
+.widget-backlight {
+    margin: 2px 6px;
+    color: @on_surface_variant;
+}
+
+.notification-group-headers {
+    font-weight: bold;
+    color: @on_surface;
+    margin: 6px 8px 2px;
+}

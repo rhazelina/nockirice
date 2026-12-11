@@ -82,9 +82,10 @@ else
     note "waybar tidak berjalan (normal di TTY / sebelum login grafis)"
 fi
 check_file "template waybar colors" "$HOME/.config/matugen/templates/waybar-colors.css.tpl"
+if pgrep -x swaync >/dev/null 2>&1; then ok "swaync berjalan"; else note "swaync tidak berjalan"; fi
 
 printf '\nService user\n'
-for unit in mako.service swaybg.service rice-first-run.service wallpaper-rotate.timer; do
+for unit in swaybg.service rice-first-run.service wallpaper-rotate.timer; do
     if systemctl --user is-enabled "$unit" >/dev/null 2>&1; then
         ok "enabled: $unit"
     else

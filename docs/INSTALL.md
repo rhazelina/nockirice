@@ -64,8 +64,8 @@ Yang dilakukan, berurutan:
    default gradien. Lalu buat palet (matugen) dan gambar lock screen.
 5. **Sistem** — buat grup `noctalia-greeter`, pasang tema SDDM root-owned,
    daftarkan tema, enable SDDM/NetworkManager/Bluetooth, set fish sebagai shell.
-6. **Service user** — enable `mako`, `swaybg`, `rice-first-run`, dan
-   `wallpaper-rotate.timer` (Waybar dijalankan spawn dari niri); mask
+6. **Service user** — enable `swaybg`, `rice-first-run`, dan timer rotasi
+   wallpaper (Waybar & swaync dijalankan spawn dari niri); mask
    `localsearch-3`, enable `systemd-oomd`.
 7. **Verifikasi** — cek config niri/Waybar/matugen, palet, font, tema SDDM,
    grup, dan service.
@@ -115,7 +115,7 @@ palette-generate
 
 # 6. Service user
 systemctl --user daemon-reload
-systemctl --user enable --now mako.service swaybg.service \
+systemctl --user enable --now swaybg.service \
     rice-first-run.service wallpaper-rotate.timer
 ```
 
@@ -166,7 +166,7 @@ niri validate -c ~/.config/niri/config.kdl
 python3 -c "import tomllib; tomllib.load(open('$HOME/.config/matugen/config.toml','rb'))"
 
 # Service & bar
-systemctl --user status mako.service swaybg.service
+systemctl --user status swaybg.service
 pgrep -x waybar
 
 # Palet dan wallpaper

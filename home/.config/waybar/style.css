@@ -93,7 +93,8 @@ window#waybar {
     color: @on_surface;
 }
 
-#custom-notifications.dnd {
+#custom-notifications.dnd,
+#custom-notifications.dnd-notification {
     color: @error;
 }
 

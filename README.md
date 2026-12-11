@@ -211,18 +211,18 @@ Karena itu background login di-*bake* ke `/var/lib/noctalia-greeter/`
 
 ## Service systemd user
 
-Unit berikut di-enable installer di mesin baru. Waybar tidak memakai unit:
-dijalankan `spawn-at-startup` dari niri. Di mesin pengembangan mako masih
-`spawn-at-startup` (unit tersedia), swaybg distart niri, dan timer aktif.
+Unit berikut di-enable installer di mesin baru. Waybar dan swaync tidak
+memakai unit: keduanya dijalankan `spawn-at-startup` dari niri. Di mesin
+pengembangan swaybg distart niri dan timer aktif; unit mako tersedia
+sebagai fallback bila swaync tidak dipakai.
 
 | Unit | Fungsi |
 |---|---|
-| `mako.service` | notifikasi |
 | `swaybg.service` | daemon wallpaper |
 | `rice-first-run.service` | first-run + adaptasi layout monitor setiap login |
 | `wallpaper-rotate.timer` | rotasi wallpaper harian |
 
-Waybar (bar) dan service lain yang dijalankan niri saat startup: `swayosd-server`,
+Waybar (bar), swaync (notifikasi), dan service lain yang dijalankan niri saat startup: `swayosd-server`,
 `polkit-gnome`, `swayidle`, dan `wl-paste` untuk cliphist.
 
 ---

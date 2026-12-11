@@ -69,7 +69,7 @@ wallpaper
              ├── Alacritty
              ├── niri (noctalia.kdl)
              ├── Waybar (colors.css)
-             ├── mako (lalu makoctl reload)
+             ├── swaync (notifikasi)
              ├── fuzzel
              ├── btop
              ├── swaylock
@@ -158,7 +158,6 @@ Unit ada di `home/.config/systemd/user/`:
 
 | Unit | Tipe | Fungsi |
 |---|---|---|
-| `mako.service` | simple | notifikasi |
 | `swaybg.service` | simple | wallpaper daemon |
 | `rice-first-run.service` | oneshot | first-run tiap login (wallpaper default, palet, SDDM, lock) |
 | `wallpaper-rotate.service` | oneshot | rotasi wallpaper |
@@ -176,15 +175,15 @@ Service dengan `WantedBy=graphical-session.target` ikut naik. Waybar, OSD
 (`swayosd-server`), polkit agent, `swayidle`, dan clipboard watch tetap
 dijalankan lewat `spawn-at-startup`.
 
-> **Status mesin pengembangan:** mako masih dijalankan `spawn-at-startup`
-> dan unit di atas belum di-enable; swaybg distart niri. Installer memasang
-> model unit untuk mesin baru.
+> **Status mesin pengembangan:** notifikasi memakai swaync (spawn dari
+> niri); unit mako tersedia sebagai fallback. swaybg distart niri,
+> rice-first-run+timer aktif dari unit.
 
 Perintah berguna:
 
 ```bash
-systemctl --user status mako.service swaybg.service
-systemctl --user restart mako.service
+systemctl --user status swaybg.service
+systemctl --user restart swaybg.service
 systemctl --user list-timers wallpaper-rotate.timer
 journalctl --user -u rice-first-run.service -b
 pkill -SIGUSR2 waybar   # muat ulang style Waybar setelah ganti palet

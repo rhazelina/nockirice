@@ -56,3 +56,7 @@ output_path = "~/.config/waybar/colors.css"
 [templates.tokens]
 input_path = "./templates/tokens.txt.tpl"
 output_path = "~/.local/state/noctalia/tokens-dark.txt"
+
+[templates.swaync]
+input_path = "./templates/swaync.css.tpl"
+output_path = "~/.config/swaync/style.css"

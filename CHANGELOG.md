@@ -5,6 +5,33 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.3.0] — 2026-12-11
+
+### Ditambahkan
+
+- Modul Waybar cuaca (wttr.in, cache 30 menit), updates pacman+AUR
+  (interval 15 menit, klik membuka terminal update), dan CPU/RAM native.
+- GUI notifikasi swaync: panel riwayat, toggle Do Not Disturb, dan slider
+  volume di control center; style dari template matugen `swaync.css`.
+
+### Diubah
+
+- Notifikasi: mako digantikan swaync. Unit mako dinonaktifkan dan tetap
+  tersedia sebagai fallback; modul notifikasi Waybar memakai
+  `swaync-client -swb` (klik kiri panel, klik kanan DND).
+
+### Diperbaiki
+
+- Config swaync: `timeout` memakai int tunggal (format objek ditolak
+  swaync 0.12.7); widget backlight dibuang karena util-nya error di
+  0.12.7 (slider kecerahan tetap ada di bar).
+- Autostart mulai unit secara eksplisit; spawn Waybar ditunda melewati
+  pergantian mode HDMI saat boot.
+- Status nightlight dibaca dari proses gammastep yang hidup, bukan file
+  state yang bisa basi melewati reboot.
+
+---
+
 ## [2.2.0] — 2026-12-11
 
 ### Ditambahkan

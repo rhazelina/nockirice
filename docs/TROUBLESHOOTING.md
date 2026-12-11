@@ -138,7 +138,7 @@ cat ~/.config/swayidle/config
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user status mako.service swaybg.service
+systemctl --user status swaybg.service
 systemctl --user status rice-first-run.service
 journalctl --user -b --no-pager | grep -i waybar | tail -50
 ```
@@ -150,13 +150,13 @@ Penyebab umum:
 - environment Wayland tidak di-import → cek
   `~/.config/niri/cfg/autostart.kdl`;
 - unit belum di-enable → `systemctl --user enable --now <unit>`;
-- nama unit salah → `systemctl --user list-unit-files | grep -E 'mako|swaybg|rice'`.
+- nama unit salah → `systemctl --user list-unit-files | grep -E 'swaybg|rice'`.
 
 Enable ulang semua unit rice:
 
 ```bash
 systemctl --user enable --now \
-  mako.service swaybg.service rice-first-run.service \
+  swaybg.service rice-first-run.service \
   wallpaper-rotate.timer
 ```
 

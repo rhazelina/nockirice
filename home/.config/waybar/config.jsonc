@@ -88,10 +88,12 @@
         }
     },
     "custom/notifications": {
-        "exec": "waybar-notifications",
+        "format": "󰂚 {text}",
+        "exec": "swaync-client -swb",
         "return-type": "json",
-        "interval": 5,
-        "on-click": "makoctl mode -t do-not-disturb"
+        "on-click": "swaync-client -t -swb",
+        "on-click-right": "swaync-client -d -swb",
+        "escape": true
     },
     "bluetooth": {
         "format": "󰂯",

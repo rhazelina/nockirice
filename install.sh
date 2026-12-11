@@ -256,7 +256,7 @@ fi
 # ---------------------------------------------------------------------------
 step "6/7  Systemd user service"
 
-USER_UNITS=(mako.service swaybg.service rice-first-run.service wallpaper-rotate.timer)
+USER_UNITS=(swaybg.service rice-first-run.service wallpaper-rotate.timer)
 
 if [ "$DRY" = 1 ]; then
     printf '   [dry-run] systemctl --user enable %s\n' "${USER_UNITS[*]}"
