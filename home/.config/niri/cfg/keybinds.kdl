@@ -146,7 +146,4 @@ binds {
     Mod+Shift+P                         { power-off-monitors; } // Turn off screens (useful for OLED or privacy)
     Mod+O                               repeat=false { toggle-overview; }
 
-    // ─── Desktop widgets (Noctalia) ───
-    Mod+Shift+D                         hotkey-overlay-title="Widget desktop: toggle" { spawn "noctalia" "msg" "desktop-widgets-toggle"; }
-    Mod+Alt+D                           hotkey-overlay-title="Widget desktop: edit layout" { spawn "noctalia" "msg" "desktop-widgets-edit"; }
 }

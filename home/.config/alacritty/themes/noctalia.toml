@@ -1,68 +1,65 @@
 [colors.primary]
-background = '#171211'
-foreground = '#ece0dd'
+background = '#181211'
+foreground = '#ede0dd'
 
 [colors.cursor]
-text = '#171211'
-cursor = '#ece0dd'
+text = '#181211'
+cursor = '#ede0dd'
 
 [colors.vi_mode_cursor]
-text = '#171211'
-cursor = '#feb5a1'
+text = '#181211'
+cursor = '#ffb5a1'
 
 [colors.search.matches]
-foreground = '#524340'
-background = '#d7c682'
+foreground = '#53433f'
+background = '#d8c67c'
 
 [colors.search.focused_match]
-foreground = '#524340'
-background = '#feb5a1'
+foreground = '#53433f'
+background = '#ffb5a1'
 
 [colors.footer_bar]
-foreground = '#524340'
-background = '#e8e4e3'
+foreground = '#53433f'
+background = '#ede0dd'
 
 [colors.hints.start]
-foreground = '#524340'
-background = '#e4beb4'
+foreground = '#53433f'
+background = '#e6bdb3'
 
 [colors.hints.end]
-foreground = '#524340'
-background = '#e4beb4'
+foreground = '#53433f'
+background = '#e6bdb3'
 
 [colors.selection]
-text = '#d7c2bd'
-background = '#524340'
-
+text = '#d8c2bc'
+background = '#53433f'
 
 [colors.normal]
-black   = '#524340'
+black   = '#53433f'
 red     = '#ffb4ab'
-green   = '#feb5a1'
-yellow  = '#e4beb4'
-blue    = '#d7c682'
-magenta = '#feb5a1'
-cyan    = '#e4beb4'
-white   = '#ece0dd'
-
+green   = '#ffad97'
+yellow  = '#e6bdb3'
+blue    = '#d8c67c'
+magenta = '#f3ded9'
+cyan    = '#d8c67c'
+white   = '#d8c2bc'
 
 [colors.bright]
-black   = '#9f8d88'
-red     = '#ffb4ab'
-green   = '#feb5a1'
-yellow  = '#e4beb4'
-blue    = '#d7c682'
-magenta = '#feb5a1'
-cyan    = '#e4beb4'
-white   = '#ece0dd'
-
+black   = '#a08c88'
+red     = '#ffdad6'
+green   = '#ffd5ca'
+yellow  = '#f0d8d2'
+blue    = '#e6dbab'
+magenta = '#ffdbd1'
+cyan    = '#e8deb3'
+white   = '#ede0dd'
 
 [colors.dim]
-black   = '#524340'
+black   = '#53433f'
 red     = '#ffb4ab'
-green   = '#feb5a1'
-yellow  = '#e4beb4'
-blue    = '#d7c682'
-magenta = '#feb5a1'
-cyan    = '#e4beb4'
-white   = '#ece0dd'
+green   = '#ffad97'
+yellow  = '#e6bdb3'
+blue    = '#d8c67c'
+magenta = '#f3ded9'
+cyan    = '#d8c67c'
+white   = '#d8c2bc'

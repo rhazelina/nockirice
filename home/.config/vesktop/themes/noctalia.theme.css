@@ -1,0 +1,109 @@
+/**
+ * @name Noctalia (wallpaper palette)
+ * @description Warna Vesktop mengikuti palette wallpaper aktif dari Noctalia.
+ *              Digenerate oleh noctalia — jangan diedit manual.
+ *              Sumber: ~/.config/noctalia/templates/vesktop.css
+ */
+
+/* system24 reads these custom properties, so overriding them here is enough. */
+:root,
+.theme-dark,
+.theme-light {
+    /* text */
+    --text-1: #ede0dd;
+    --text-2: #ede0dd;
+    --text-3: #d8c2bc;
+    --text-4: #d8c2bc;
+    --text-5: #a08c88;
+
+    /* backgrounds */
+    --bg-1: #53433f;
+    --bg-2: #53433f;
+    --bg-3: #53433f;
+    --bg-4: #181211;
+    --bg-floating: #53433f;
+
+    /* states */
+    --hover: #53433f;
+    --active: #53433f;
+    --active-2: #8a4e3e;
+    --message-hover: #2f2827;
+
+    /* accents */
+    --accent-1: #ffb5a1;
+    --accent-2: #ffb5a1;
+    --accent-3: #ffb5a1;
+    --accent-4: #ffb5a1;
+    --accent-5: #ffb5a1;
+    --accent-new: #ffb4ab;
+
+    /* status */
+    --online: #ffb5a1;
+    --dnd: #ffb4ab;
+    --idle: #d8c67c;
+    --streaming: #e6bdb3;
+    --offline: #a08c88;
+
+    /* borders */
+    --border-light: #a08c88;
+    --border: #a08c88;
+    --border-hover: #ffb5a1;
+    --button-border: #a08c88;
+
+    /* base palette mapped onto system24's five-step ramps */
+    --red-1: #ffb4ab;
+    --red-2: #ffb4ab;
+    --red-3: #ffb4ab;
+    --red-4: #ffb4ab;
+    --red-5: #ffb4ab;
+
+    --green-1: #ffb5a1;
+    --green-2: #ffb5a1;
+    --green-3: #ffb5a1;
+    --green-4: #ffb5a1;
+    --green-5: #ffb5a1;
+
+    --blue-1: #e6bdb3;
+    --blue-2: #e6bdb3;
+    --blue-3: #e6bdb3;
+    --blue-4: #e6bdb3;
+    --blue-5: #e6bdb3;
+
+    --yellow-1: #d8c67c;
+    --yellow-2: #d8c67c;
+    --yellow-3: #d8c67c;
+    --yellow-4: #d8c67c;
+    --yellow-5: #d8c67c;
+
+    --purple-1: #d8c67c;
+    --purple-2: #d8c67c;
+    --purple-3: #d8c67c;
+    --purple-4: #d8c67c;
+    --purple-5: #d8c67c;
+
+    /* Discord's own variables, for elements system24 does not cover */
+    --background-primary: #181211;
+    --background-secondary: #2f2827;
+    --background-secondary-alt: #53433f;
+    --background-tertiary: #201a19;
+    --background-accent: #ffb5a1;
+    --background-floating: #53433f;
+    --background-modifier-hover: #53433f;
+    --background-modifier-active: #53433f;
+    --background-modifier-selected: #53433f;
+    --text-normal: #ede0dd;
+    --text-muted: #d8c2bc;
+    --text-link: #ffb5a1;
+    --header-primary: #ede0dd;
+    --header-secondary: #d8c2bc;
+    --interactive-normal: #d8c2bc;
+    --interactive-hover: #ede0dd;
+    --interactive-active: #ede0dd;
+    --interactive-muted: #a08c88;
+    --channeltextarea-background: #53433f;
+    --brand-experiment: #ffb5a1;
+    --brand-500: #ffb5a1;
+    --scrollbar-thin-thumb: #a08c88;
+    --scrollbar-auto-thumb: #a08c88;
+    --scrollbar-auto-track: #2f2827;
+}

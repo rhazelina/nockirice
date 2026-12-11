@@ -1,0 +1,136 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 46,
+    "margin-top": 12,
+    "margin-left": 56,
+    "margin-right": 56,
+    "spacing": 8,
+    "modules-left": [
+        "niri/workspaces",
+        "custom/launcher",
+        "custom/wallpaper",
+        "custom/power"
+    ],
+    "modules-center": [
+        "mpris",
+        "clock"
+    ],
+    "modules-right": [
+        "custom/notifications",
+        "bluetooth",
+        "network",
+        "pulseaudio",
+        "backlight",
+        "battery",
+        "tray"
+    ],
+    "niri/workspaces": {
+        "format": "{icon}",
+        "format-icons": {
+            "active": "●",
+            "default": "●",
+            "urgent": "●"
+        },
+        "tooltip": false
+    },
+    "custom/launcher": {
+        "format": "󰣇",
+        "tooltip-format": "Launcher (fuzzel)",
+        "on-click": "fuzzel"
+    },
+    "custom/wallpaper": {
+        "format": "󰸸",
+        "tooltip-format": "Ganti wallpaper",
+        "on-click": "wallpaper-picker"
+    },
+    "custom/power": {
+        "format": "󰐥",
+        "tooltip-format": "Session (wlogout)",
+        "on-click": "wlogout"
+    },
+    "mpris": {
+        "format": "{player_icon} {title}",
+        "format-paused": "󰝚 {title}",
+        "player-icons": {
+            "default": "󰝚"
+        },
+        "title-max-length": 28,
+        "on-click": "playerctl play-pause",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous",
+        "tooltip-format": "{artist} — {title}",
+        "ignored-players": []
+    },
+    "clock": {
+        "format": "{:%H:%M}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 3,
+            "weeks-pos": "right",
+            "on-scroll": 1,
+            "format": {
+                "months": "<b>{}</b>",
+                "weekdays": "<b>{}</b>",
+                "today": "<b>{}</b>"
+            }
+        },
+        "actions": {
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down"
+        }
+    },
+    "custom/notifications": {
+        "exec": "waybar-notifications",
+        "return-type": "json",
+        "interval": 5,
+        "on-click": "makoctl mode -t do-not-disturb"
+    },
+    "bluetooth": {
+        "format": "󰂯",
+        "format-disabled": "󰂲",
+        "format-connected": "󰂱",
+        "tooltip-format": "{status} {device_alias}",
+        "on-click": "alacritty -e bluetoothctl"
+    },
+    "network": {
+        "format-wifi": "󰖩",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰖪 off",
+        "tooltip-format": "{essid} · {ifname} · {ipaddr}",
+        "on-click": "alacritty -e nmtui"
+    },
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰖁 muted",
+        "format-icons": {
+            "headphone": "󰋋",
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "on-click": "pavucontrol",
+        "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+        "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%",
+        "tooltip-format": "{desc} · {volume}%"
+    },
+    "backlight": {
+        "format": "󰃠 {percent}%",
+        "on-scroll-up": "brightnessctl set +5%",
+        "on-scroll-down": "brightnessctl set 5%-",
+        "tooltip": false
+    },
+    "battery": {
+        "format": "{icon} {capacity}%",
+        "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "tooltip-format": "{time} tersisa"
+    },
+    "tray": {
+        "icon-size": 17,
+        "spacing": 10,
+        "show-passive-items": true
+    }
+}

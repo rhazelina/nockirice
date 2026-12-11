@@ -1,12 +1,14 @@
 // ────────────── Startup Applications ──────────────
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Miscellaneous#spawn-sh-at-startup
 //
-// Noctalia, mako, swaybg, dan rice-first-run dijalankan sebagai systemd user
+// Mako, swaybg, dan rice-first-run dijalankan sebagai systemd user
 // service supaya bisa di-enable, di-restart, dan dicek lewat `systemctl --user`.
+// Waybar di-spawn langsung dari niri (ringan, tidak perlu service terpisah).
 // Baris di bawah mengimpor environment Wayland ke systemd lalu menyalakan
 // graphical-session.target (semua service dengan WantedBy target itu ikut naik).
 
 spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start graphical-session.target"
+spawn-at-startup "waybar"
 
 // OSD volume/brightness (swayosd), polkit agent, dan idle/lock.
 spawn-at-startup "swayosd-server"

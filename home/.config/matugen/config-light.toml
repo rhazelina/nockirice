@@ -1,0 +1,7 @@
+[config]
+version_check = false
+caching = true
+
+[templates.tokens]
+input_path = "./templates/tokens.txt.tpl"
+output_path = "~/.local/state/noctalia/tokens-light.txt"

@@ -137,11 +137,10 @@ apply_wallpaper() {
         fi
     fi
 
-    # Satu sumber warna: palette Noctalia diturunkan dari wallpaper ini,
-    # lalu semua template (GTK, Qt, alacritty, niri, mako, fuzzel, btop,
-    # swaylock) dirender ulang.
-    if command -v noctalia-palette >/dev/null 2>&1; then
-        noctalia-palette "$file" || true
+    # Satu sumber warna: palette Material diturunkan dari wallpaper ini
+    # (matugen), lalu semua template app dirender ulang.
+    if command -v palette-generate >/dev/null 2>&1; then
+        palette-generate "$file" || true
     fi
 
     # Background login ikut wallpaper aktif (blur + gelap).

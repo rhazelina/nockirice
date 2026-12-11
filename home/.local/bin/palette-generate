@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+# palette-generate — satu sumber warna untuk seluruh rice (mesin matugen).
+#
+# Pengganti noctalia-palette: tidak lagi bergantung pada binary Noctalia.
+# Turunkan skema Material dari wallpaper aktif dengan matugen
+# (scheme-content, dark+light), render semua template app lewat
+# ~/.config/matugen/config.toml, lalu tulis token dalam format lama
+# (theme-tokens.json & Wallpaper.json 16-role) agar konsumen lama
+# (sddm-theme-sync, fastfetch-palette, wallpaper-rotate) tidak berubah.
+#
+# Pakai: palette-generate [IMAGE]
+#        IMAGE kosong = pakai wallpaper aktif (~/.local/state/wallpaper.current)
+
+set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+
+command -v matugen >/dev/null 2>&1 || {
+    echo "palette-generate: perintah matugen tidak ditemukan" >&2
+    exit 1
+}
+command -v python3 >/dev/null 2>&1 || {
+    echo "palette-generate: python3 tidak ditemukan" >&2
+    exit 1
+}
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+palette_dir="$config_home/noctalia/palettes"
+token_state="$state_dir/noctalia"
+scheme="${PALETTE_SCHEME:-scheme-content}"
+
+image="${1:-}"
+if [ -z "$image" ]; then
+    if [ -r "$state_dir/wallpaper.current" ]; then
+        IFS= read -r image < "$state_dir/wallpaper.current" || true
+    fi
+fi
+
+if [ -z "$image" ] || [ ! -f "$image" ]; then
+    echo "palette-generate: wallpaper tidak ditemukan: ${image:-<kosong>}" >&2
+    exit 1
+fi
+
+mkdir -p "$palette_dir" "$token_state"
+
+# Render gelap: semua template app + tokens-dark.txt
+matugen image "$image" --type "$scheme" --mode dark --source-color-index 0 \
+    --config "$config_home/matugen/config.toml" --quiet
+
+# Render terang: hanya dump token terang
+matugen image "$image" --type "$scheme" --mode light --source-color-index 0 \
+    --config "$config_home/matugen/config-light.toml" --quiet
+
+python3 - "$token_state/tokens-dark.txt" "$token_state/tokens-light.txt" \
+    "$token_state/theme-tokens.json" "$palette_dir/Wallpaper.json" <<'PY'
+import json, sys
+
+def parse(path):
+    out = {}
+    for part in open(path).read().split(";"):
+        if "=" in part:
+            k, v = part.split("=", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+def enrich(r):
+    r.setdefault("background", r.get("surface", "#121411"))
+    r.setdefault("on_background", r.get("on_surface", "#e2e2e5"))
+    r.setdefault("hover", r.get("tertiary", "#d7c682"))
+    r.setdefault("on_hover", r.get("on_tertiary", "#393000"))
+    normal = {
+        "black": r.get("surface_variant", "#524340"),
+        "red": r.get("error", "#ffb4ab"),
+        "green": r.get("primary", "#feb5a1"),
+        "yellow": r.get("tertiary", "#d7c682"),
+        "blue": r.get("secondary", "#e4beb4"),
+        "magenta": r.get("primary", "#feb5a1"),
+        "cyan": r.get("secondary", "#e4beb4"),
+        "white": r.get("on_surface_variant", "#d7c2bd"),
+    }
+    bright = {
+        "black": r.get("outline", "#9f8d88"),
+        "red": r.get("error", "#ffb4ab"),
+        "green": r.get("primary", "#feb5a1"),
+        "yellow": r.get("primary", "#feb5a1"),
+        "blue": r.get("secondary", "#e4beb4"),
+        "magenta": r.get("primary", "#feb5a1"),
+        "cyan": r.get("secondary", "#e4beb4"),
+        "white": "#ffffff",
+    }
+    flat = {
+        "terminal_background": r.get("surface", "#171211"),
+        "terminal_foreground": r.get("on_surface", "#ece0dd"),
+        "terminal_cursor": r.get("on_surface", "#ece0dd"),
+        "terminal_cursor_text": r.get("on_primary", "#502316"),
+        "terminal_selection_fg": r.get("on_surface_variant", "#d7c2bd"),
+        "terminal_selection_bg": r.get("surface_variant", "#524340"),
+    }
+    for name, value in normal.items():
+        flat[f"terminal_normal_{name}"] = value
+    for name, value in bright.items():
+        flat[f"terminal_bright_{name}"] = value
+    r.update(flat)
+    return r
+
+def conv(r):
+    return {
+        "mPrimary": r["primary"],
+        "mOnPrimary": r["on_primary"],
+        "mSecondary": r["secondary"],
+        "mOnSecondary": r["on_secondary"],
+        "mTertiary": r["tertiary"],
+        "mOnTertiary": r["on_tertiary"],
+        "mError": r["error"],
+        "mOnError": r["on_error"],
+        "mSurface": r["surface"],
+        "mOnSurface": r["on_surface"],
+        "mSurfaceVariant": r["surface_variant"],
+        "mOnSurfaceVariant": r["on_surface_variant"],
+        "mOutline": r["outline"],
+        "mShadow": r.get("shadow", "#000000"),
+        "mHover": r.get("hover", r["tertiary"]),
+        "mOnHover": r.get("on_hover", r["on_tertiary"]),
+        "terminal": {
+            "background": r["terminal_background"],
+            "foreground": r["terminal_foreground"],
+            "cursor": r["terminal_cursor"],
+            "cursorText": r["terminal_cursor_text"],
+            "selectionBg": r["terminal_selection_bg"],
+            "selectionFg": r["terminal_selection_fg"],
+            "normal": {k: r[f"terminal_normal_{k}"] for k in
+                       ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"]},
+            "bright": {k: r[f"terminal_bright_{k}"] for k in
+                       ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"]},
+        },
+    }
+
+dark = enrich(parse(sys.argv[1]))
+light = enrich(parse(sys.argv[2]))
+
+json.dump({"dark": dark, "light": light}, open(sys.argv[3], "w"), indent=2)
+json.dump({"dark": conv(dark), "light": conv(light)}, open(sys.argv[4], "w"), indent=2)
+PY
+
+# Sinkronkan warna kunci fastfetch dengan aksen palet aktif.
+ff_config="$config_home/fastfetch/config.jsonc"
+if [ -f "$ff_config" ]; then
+    ff_accent="$(jq -r '.dark.primary // empty' "$token_state/theme-tokens.json" 2>/dev/null || true)"
+    if [ -n "$ff_accent" ]; then
+        sed -i -E "s/\"keys\": \"[^\"]*\"/\"keys\": \"$ff_accent\"/" "$ff_config"
+    fi
+fi
+
+# Template swaylock memakai path gambar lock yang dibuat wallpaper-rotate.
+swaylock_config="$config_home/swaylock/config"
+if [ -f "$swaylock_config" ]; then
+    lock_image="${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers/lock-current.jpg"
+    if grep -q '^image=' "$swaylock_config"; then
+        sed -i "s|^image=.*|image=$lock_image|" "$swaylock_config"
+    else
+        printf '\n# Lock screen image (ditambahkan palette-generate)\nimage=%s\n' \
+            "$lock_image" >> "$swaylock_config"
+    fi
+fi
+
+echo "palette: Wallpaper (dari $(basename "$image"), skema $scheme via matugen)"
