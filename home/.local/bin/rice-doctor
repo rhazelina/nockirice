@@ -34,7 +34,8 @@ if [ -f /etc/os-release ]; then
     esac
 fi
 check_cmd niri
-check_cmd noctalia
+check_cmd waybar
+check_cmd matugen
 check_cmd fish
 check_cmd sddm
 check_cmd jq
@@ -43,8 +44,8 @@ check_cmd python3
 
 printf '\nConfig\n'
 check_file "niri config" "$HOME/.config/niri/config.kdl"
-check_file "Noctalia config" "$HOME/.config/noctalia/config.toml"
-check_file "Noctalia templates" "$HOME/.config/noctalia/templates.toml"
+check_file "Waybar config" "$HOME/.config/waybar/config.jsonc"
+check_file "Matugen config" "$HOME/.config/matugen/config.toml"
 check_file "swayidle config" "$HOME/.config/swayidle/config"
 check_file "mimeapps.list" "$HOME/.config/mimeapps.list"
 
@@ -56,11 +57,11 @@ if command -v niri >/dev/null 2>&1; then
     fi
 fi
 
-if command -v noctalia >/dev/null 2>&1; then
-    if noctalia config validate "$HOME/.config/noctalia/config.toml" >/dev/null 2>&1; then
-        ok "Noctalia config valid"
+if command -v python3 >/dev/null 2>&1; then
+    if python3 -c "import tomllib; tomllib.load(open('$HOME/.config/matugen/config.toml','rb'))" >/dev/null 2>&1; then
+        ok "config matugen valid"
     else
-        bad "Noctalia config tidak valid"
+        bad "config matugen tidak valid"
     fi
 fi
 
@@ -74,17 +75,16 @@ else
     note "belum ada ~/.local/state/wallpaper.current"
 fi
 
-printf '\nPlugin Noctalia\n'
-for plugin in clock tasks sysinfo media-progress battery-widget todo; do
-    if [ -f "$HOME/.local/share/noctalia/plugins/$plugin/plugin.toml" ]; then
-        ok "plugin: $plugin"
-    else
-        note "plugin tidak ada: $plugin"
-    fi
-done
+printf '\nBar & palet\n'
+if pgrep -x waybar >/dev/null 2>&1; then
+    ok "waybar berjalan"
+else
+    note "waybar tidak berjalan (normal di TTY / sebelum login grafis)"
+fi
+check_file "template waybar colors" "$HOME/.config/matugen/templates/waybar-colors.css.tpl"
 
 printf '\nService user\n'
-for unit in noctalia.service mako.service swaybg.service rice-first-run.service wallpaper-rotate.timer; do
+for unit in mako.service swaybg.service rice-first-run.service wallpaper-rotate.timer; do
     if systemctl --user is-enabled "$unit" >/dev/null 2>&1; then
         ok "enabled: $unit"
     else

@@ -62,7 +62,7 @@ fi
 
 # ---------------------------------------------------------------------------
 step "1/3 Systemd user service"
-UNITS=(noctalia.service mako.service swaybg.service rice-first-run.service wallpaper-rotate.timer)
+UNITS=(mako.service swaybg.service rice-first-run.service wallpaper-rotate.timer)
 if [ "$DRY" = 1 ]; then
     printf '  [dry-run] systemctl --user disable --now %s\n' "${UNITS[*]}"
 else

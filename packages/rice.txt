@@ -1,10 +1,11 @@
-# Paket inti rice niri + Noctalia (Arch / CachyOS).
+# Paket inti rice niri + Waybar (Arch / CachyOS).
 # Semua dari repo resmi. Aplikasi opsional ada di apps.txt, AUR di aur.txt.
 # explicit.txt hanya referensi — jangan dipasang otomatis.
 
 # compositor + shell
 niri
-noctalia
+waybar
+matugen
 
 # terminal, launcher, notifikasi, lock, wallpaper, OSD
 alacritty

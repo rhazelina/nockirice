@@ -21,7 +21,6 @@
 #     --no-apps              lewati aplikasi opsional
 #     --no-aur               lewati paket AUR
 #     --no-system            lewati langkah sudo
-#     --reset-noctalia-state backup + hapus state Noctalia lama
 #     --dry-run              tampilkan rencana tanpa mengubah apa pun
 #     --yes                  jangan minta konfirmasi
 # ============================================================================
@@ -40,7 +39,6 @@ DO_AUR=1
 DO_SYSTEM=1
 DRY=0
 ASSUME_YES=0
-RESET_STATE=0
 
 c_b=$'\033[1m'; c_g=$'\033[32m'; c_y=$'\033[33m'; c_c=$'\033[36m'; c_r=$'\033[31m'; c_0=$'\033[0m'
 step() { printf '\n%s%s━━ %s%s\n' "$c_b" "$c_c" "$1" "$c_0"; }
@@ -56,7 +54,6 @@ while [ "$#" -gt 0 ]; do
         --no-apps)             DO_APPS=0; shift ;;
         --no-aur)              DO_AUR=0; shift ;;
         --no-system)           DO_SYSTEM=0; shift ;;
-        --reset-noctalia-state) RESET_STATE=1; shift ;;
         --dry-run)             DRY=1; shift ;;
         --yes|-y)              ASSUME_YES=1; shift ;;
         -h|--help)             sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -114,11 +111,6 @@ ok "repo lengkap ($(find "$REPO/home" -type f | wc -l) file)"
 
 [ -n "${NIRI_SOCKET:-}" ] && ok "sedang di sesi niri" \
                           || warn "tidak terdeteksi sesi niri — hasil dilihat setelah reboot"
-
-if [ -f "$HOME/.local/state/noctalia/settings.toml" ] && [ "$RESET_STATE" = 0 ]; then
-    warn "state Noctalia lama ada dan menimpa config repo."
-    warn "kalau ingin memakai layout repo, jalankan ulang dengan --reset-noctalia-state"
-fi
 
 if [ "$DRY" = 1 ]; then
     printf '\n   %s(dry-run: tidak ada yang diubah)%s\n' "$c_y" "$c_0"
@@ -188,22 +180,6 @@ else
     ok "dotfiles terpasang (mode: $MODE)"
 fi
 
-if [ "$RESET_STATE" = 1 ]; then
-    if [ "$DRY" = 1 ]; then
-        printf '   [dry-run] backup + hapus state Noctalia lama\n'
-    else
-        backup_dir="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)-noctalia-state"
-        for file in settings.toml state.toml theme-tokens.json; do
-            src="$HOME/.local/state/noctalia/$file"
-            [ -f "$src" ] || continue
-            mkdir -p "$backup_dir"
-            cp -a "$src" "$backup_dir/$file"
-            rm -f "$src"
-        done
-        [ -d "$backup_dir" ] && ok "state Noctalia lama dibackup ke $backup_dir"
-    fi
-fi
-
 # ---------------------------------------------------------------------------
 step "4/7  Wallpaper default + palette"
 
@@ -224,9 +200,7 @@ ensure_wallpaper() {
     if [ -z "$first" ]; then
         first="$HOME/Pictures/Wallpaper/default.png"
         if [ ! -f "$first" ]; then
-            if [ -f /usr/share/noctalia/assets/noctalia-wallpaper.png ]; then
-                cp -f /usr/share/noctalia/assets/noctalia-wallpaper.png "$first"
-            elif command -v magick >/dev/null 2>&1; then
+            if command -v magick >/dev/null 2>&1; then
                 magick -size 1920x1080 gradient:'#171211-#feb5a1' "$first"
             else
                 return 1
@@ -238,7 +212,7 @@ ensure_wallpaper() {
 }
 
 if [ "$DRY" = 1 ]; then
-    printf '   [dry-run] siapkan wallpaper default + noctalia-palette + lock screen\n'
+    printf '   [dry-run] siapkan wallpaper default + palette-generate + lock screen\n'
 else
     mkdir -p "$HOME/Pictures/Wallpaper" "$HOME/Documents/Todo" "$state_dir"
     if ensure_wallpaper; then
@@ -247,12 +221,12 @@ else
         warn "belum ada wallpaper dan default tidak bisa dibuat"
     fi
 
-    if [ -x "$HOME/.local/bin/noctalia-palette" ]; then
-        PATH="$HOME/.local/bin:$PATH" noctalia-palette >/dev/null 2>&1 \
+    if [ -x "$HOME/.local/bin/palette-generate" ]; then
+        PATH="$HOME/.local/bin:$PATH" palette-generate >/dev/null 2>&1 \
             && ok "palette dibuat + template dirender" \
-            || warn "noctalia-palette gagal"
+            || warn "palette-generate gagal"
     else
-        warn "noctalia-palette tidak ada di ~/.local/bin"
+        warn "palette-generate tidak ada di ~/.local/bin"
     fi
 
     if [ -x "$HOME/.local/bin/wallpaper-rotate" ]; then
@@ -282,7 +256,7 @@ fi
 # ---------------------------------------------------------------------------
 step "6/7  Systemd user service"
 
-USER_UNITS=(noctalia.service mako.service swaybg.service rice-first-run.service wallpaper-rotate.timer)
+USER_UNITS=(mako.service swaybg.service rice-first-run.service wallpaper-rotate.timer)
 
 if [ "$DRY" = 1 ]; then
     printf '   [dry-run] systemctl --user enable %s\n' "${USER_UNITS[*]}"
@@ -327,20 +301,20 @@ if [ "$DRY" = 1 ]; then
     warn "dry-run: verifikasi dilewati"
 else
     check "config niri ada"                 "[ -f '$HOME/.config/niri/config.kdl' ]"
-    check "config Noctalia ada"             "[ -f '$HOME/.config/noctalia/config.toml' ]"
+    check "config Waybar ada"             "[ -f '$HOME/.config/waybar/config.jsonc' ]"
     check "niri config valid"               "niri validate -c '$HOME/.config/niri/config.kdl'"
-    check "Noctalia config valid"           "noctalia config validate '$HOME/.config/noctalia/config.toml'"
+    check "config matugen valid"          "python3 -c \"import tomllib; tomllib.load(open('$HOME/.config/matugen/config.toml','rb')); tomllib.load(open('$HOME/.config/matugen/config-light.toml','rb'))\""
     check "palette Wallpaper.json"          "[ -s '$HOME/.config/noctalia/palettes/Wallpaper.json' ]"
     check "token palette lengkap"            "[ -s '$HOME/.local/state/noctalia/theme-tokens.json' ]"
     check "gambar lock screen"               "[ -s '$HOME/.local/share/wallpapers/lock-current.jpg' ]"
-    check "skrip rice executable"           "[ -x '$HOME/.local/bin/noctalia-palette' ] && [ -x '$HOME/.local/bin/rice-display-setup' ]"
+    check "skrip rice executable"           "[ -x '$HOME/.local/bin/palette-generate' ] && [ -x '$HOME/.local/bin/waybar-notifications' ]"
     check "font MesloLGS terpasang"         "fc-list | grep -qi 'MesloLGS Nerd Font Mono'"
     check "tema SDDM ter-deploy"            "[ -f /var/lib/noctalia-greeter/themes/noctalia/Main.qml ]"
     check "SDDM memakai tema noctalia"      "grep -q '^Current=noctalia' /etc/sddm.conf.d/20-theme.conf"
     check "grup noctalia-greeter ada"       "getent group noctalia-greeter"
     check "user di grup noctalia-greeter"   "getent group noctalia-greeter | cut -d: -f4 | tr ',' '\n' | grep -qx '$USER'"
     check "fish shell default"              "[ \"$(getent passwd "$USER" | cut -d: -f7)\" = \"$(command -v fish)\" ]"
-    check "service user enabled"            "systemctl --user is-enabled noctalia.service"
+    check "service user enabled"            "systemctl --user is-enabled wallpaper-rotate.timer"
     check "wallpaper aktif valid"           "[ -s '$wallpaper_state' ] && [ -f \"$(head -1 "$wallpaper_state")\" ]"
 fi
 

@@ -155,8 +155,8 @@ Langkah berikutnya:
   1. Terapkan pengaturan sistem (SDDM, service, grup) — butuh sudo:
        ./system/setup-system.sh
   2. Buat palette dari wallpaper:
-       noctalia-palette
-  3. Logout lalu login ulang (atau reboot) supaya niri + Noctalia memuat
-     config baru. Layout widget menyesuaikan monitor otomatis saat login.
+       palette-generate
+  3. Logout lalu login ulang (atau reboot) supaya niri + Waybar memuat
+     config baru. Palet dan tema SDDM ikut dari wallpaper aktif.
 EOF
 fi

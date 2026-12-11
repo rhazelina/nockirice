@@ -4,10 +4,9 @@
 #
 # Yang dilakukan:
 #   1. memastikan folder wallpaper/todo dan wallpaper default ada
-#   2. menyesuaikan layout widget Noctalia dengan monitor aktif
-#   3. membuat palette dari wallpaper + render template
-#   4. menyinkronkan tema SDDM
-#   5. membuat gambar lock screen
+#   2. membuat palette dari wallpaper + render template
+#   3. menyinkronkan tema SDDM
+#   4. membuat gambar lock screen
 #
 # Idempoten: aman dijalankan berkali-kali.
 
@@ -69,46 +68,28 @@ if ! current_wallpaper >/dev/null; then
     fi
 fi
 
-# ---------------------------------------------------------------------------
-# 2. Layout widget mengikuti monitor
-# ---------------------------------------------------------------------------
-if command -v rice-display-setup >/dev/null 2>&1; then
-    rice-display-setup || warn "rice-display-setup gagal"
-else
-    warn "rice-display-setup tidak ditemukan di PATH"
-fi
-
 # Pastikan swaybg memakai wallpaper terbaru.
 systemctl --user restart swaybg.service >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------------------
-# 3. Palette + template
+# 2. Palette + template
 # ---------------------------------------------------------------------------
 if current_wallpaper >/dev/null; then
-    if command -v noctalia-palette >/dev/null 2>&1; then
-        noctalia-palette || warn "noctalia-palette gagal"
+    if command -v palette-generate >/dev/null 2>&1; then
+        palette-generate || warn "palette-generate gagal"
     else
-        warn "noctalia-palette tidak ditemukan di PATH"
+        warn "palette-generate tidak ditemukan di PATH"
     fi
 else
     warn "belum ada wallpaper aktif — palette dilewati"
 fi
 
-# Noctalia mungkin belum siap saat service ini mulai. Tunggu sebentar lalu
-# minta render ulang template (mako, fuzzel, swaylock, btop, ...).
-if command -v noctalia >/dev/null 2>&1; then
-    for _ in $(seq 1 20); do
-        if noctalia msg color-scheme-get >/dev/null 2>&1; then
-            noctalia msg config-reload >/dev/null 2>&1 || true
-            noctalia msg templates-apply >/dev/null 2>&1 || true
-            break
-        fi
-        sleep 0.5
-    done
-fi
+# Waybar mungkin belum jalan saat service ini mulai; palette-generate
+# sudah me-render colors.css — bila waybar aktif, muat ulang sekarang.
+pkill -SIGUSR2 -x waybar >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------------------
-# 4. Tema SDDM
+# 3. Tema SDDM
 # ---------------------------------------------------------------------------
 if command -v sddm-theme-sync >/dev/null 2>&1; then
     sddm-theme-sync || warn "sddm-theme-sync gagal (grup noctalia-greeter belum aktif?)"
@@ -117,7 +98,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 5. Gambar lock screen
+# 4. Gambar lock screen
 # ---------------------------------------------------------------------------
 if current_wallpaper >/dev/null && command -v wallpaper-rotate >/dev/null 2>&1; then
     wallpaper-rotate --lock-only || warn "gagal membuat gambar lock screen"

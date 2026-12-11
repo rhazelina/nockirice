@@ -102,22 +102,20 @@ else
     note "niri tidak terpasang"
 fi
 
-if command -v noctalia >/dev/null 2>&1; then
-    if noctalia config validate home/.config/noctalia/config.toml >/dev/null 2>&1; then
-        ok "noctalia config validate"
+if command -v waybar >/dev/null 2>&1; then
+    if python3 -c "import json,re; json.loads(re.sub(r'//.*', '', open('home/.config/waybar/config.jsonc').read()))" >/dev/null 2>&1; then
+        ok "waybar config parseable"
     else
-        bad "noctalia config validate"
+        bad "waybar config tidak parseable"
     fi
-
-    for plugin in home/.local/share/noctalia/plugins/*/; do
-        if noctalia plugins lint "$plugin" >/dev/null 2>&1; then
-            ok "noctalia plugins lint $(basename "$plugin")"
-        else
-            bad "noctalia plugins lint $(basename "$plugin")"
-        fi
-    done
 else
-    note "noctalia tidak terpasang"
+    note "waybar tidak terpasang"
+fi
+
+if python3 -c "import tomllib; tomllib.load(open('home/.config/matugen/config.toml','rb')); tomllib.load(open('home/.config/matugen/config-light.toml','rb'))" >/dev/null 2>&1; then
+    ok "config matugen valid"
+else
+    bad "config matugen tidak valid"
 fi
 
 # ---------------------------------------------------------------------------
@@ -153,7 +151,8 @@ for script in \
     install.sh uninstall.sh bootstrap.sh packages/install-packages.sh \
     system/setup-system.sh home/.local/bin/cliphist-fuzzel \
     home/.local/bin/control-center home/.local/bin/mem-mode \
-    home/.local/bin/noctalia-palette home/.local/bin/rice-display-setup \
+    home/.local/bin/palette-generate home/.local/bin/waybar-notifications \
+    home/.local/bin/altus-launcher \
     home/.local/bin/rice-doctor home/.local/bin/rice-first-run \
     home/.local/bin/sddm-theme-sync home/.local/bin/swaybg-current \
     home/.local/bin/wallpaper-picker home/.local/bin/wallpaper-rotate
@@ -166,84 +165,12 @@ do
 done
 
 # ---------------------------------------------------------------------------
-head "7. Layout widget mengikuti monitor"
+head "7. Bar & palet"
 
-if ! command -v python3 >/dev/null 2>&1; then
-    note "python3 tidak ada — tes layout dilewati"
-else
-    TMP="$(mktemp -d "${TMPDIR:-/tmp}/rice-validate.XXXXXX")"
-    trap 'rm -rf "$TMP"' EXIT
+for f in home/.config/waybar/config.jsonc home/.config/waybar/style.css home/.config/matugen/config.toml home/.config/matugen/config-light.toml home/.local/bin/palette-generate home/.local/bin/waybar-notifications; do
+    if [ -f "$f" ]; then ok "ada $f"; else bad "tidak ada $f"; fi
+done
 
-    run_case() {
-        local fixture="$1" output="$2" width="$3" height="$4" scale="$5"
-        local name="$6" clock_cx="$7" clock_cy="$8"
-        local dir="$TMP/$name"
-        mkdir -p "$dir"
-        cp home/.config/noctalia/config.toml "$dir/config.toml"
-        cp home/.config/noctalia/config.toml "$dir/settings.toml"
-
-        if ! home/.local/bin/rice-display-setup \
-            --from-json "$fixture" \
-            --config "$dir/config.toml" \
-            --state "$dir/settings.toml" >"$dir/out.txt" 2>&1; then
-            bad "display-setup $name gagal: $(tr '\n' ' ' <"$dir/out.txt")"
-            return
-        fi
-
-        if python3 - "$dir/config.toml" "$output" "$width" "$height" "$scale" "$clock_cx" "$clock_cy" <<'PY'
-import sys, tomllib
-
-path, output, width, height, scale, clock_cx, clock_cy = sys.argv[1:]
-width, height, scale = float(width), float(height), float(scale)
-clock_cx, clock_cy = float(clock_cx), float(clock_cy)
-
-with open(path, "rb") as handle:
-    data = tomllib.load(handle)
-
-widgets = data.get("desktop_widgets", {}).get("widget", {})
-if not widgets:
-    raise SystemExit("tidak ada desktop_widgets.widget")
-
-for key, widget in widgets.items():
-    if widget.get("output") != output:
-        raise SystemExit(f"{key}: output {widget.get('output')!r} != {output!r}")
-    if float(widget.get("placement_width", 0)) != width:
-        raise SystemExit(f"{key}: placement_width salah")
-    if float(widget.get("placement_height", 0)) != height:
-        raise SystemExit(f"{key}: placement_height salah")
-    cx, cy = float(widget["cx"]), float(widget["cy"])
-    if not (0 <= cx <= width and 0 <= cy <= height):
-        raise SystemExit(f"{key}: posisi di luar layar ({cx}, {cy})")
-
-clock = widgets.get("clock", {})
-if float(clock.get("cx", -1)) != clock_cx or float(clock.get("cy", -1)) != clock_cy:
-    raise SystemExit(f"clock: posisi {clock.get('cx')},{clock.get('cy')} != {clock_cx},{clock_cy}")
-PY
-        then
-            ok "layout $name (${width%.0f}x${height%.0f})"
-        else
-            bad "layout $name tidak sesuai"
-        fi
-
-        # Idempoten: jalankan lagi, file tidak boleh berubah.
-        cp "$dir/config.toml" "$dir/before.toml"
-        if home/.local/bin/rice-display-setup \
-            --from-json "$fixture" \
-            --config "$dir/config.toml" \
-            --state "$dir/settings.toml" >/dev/null 2>&1 \
-            && cmp -s "$dir/before.toml" "$dir/config.toml"; then
-            ok "layout $name idempoten"
-        else
-            bad "layout $name berubah saat dijalankan ulang"
-        fi
-    }
-
-    run_case tests/fixtures/outputs-1080p.json HDMI-A-1 1920 1080 1.0 "1080p" 360 273
-    run_case tests/fixtures/outputs-1440p.json DP-1 2560 1440 1.333333 "1440p" 480 364
-    run_case tests/fixtures/outputs-portrait.json eDP-1 1080 1920 1.0 "portrait" 540 190
-fi
-
-# ---------------------------------------------------------------------------
 head "8. Dry-run installer"
 if ./bootstrap.sh --dry-run --only home >/dev/null 2>&1; then
     ok "bootstrap.sh --dry-run"
