@@ -5,6 +5,25 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.2.0] — 2026-12-11
+
+### Ditambahkan
+
+- Menu popup Waybar via fuzzel (adaptasi Low-Spec-Niri-Dotfiles): WiFi
+  (scan/connect/disconnect/saved), Bluetooth (scan/pair/connect/remove),
+  dan power menu dengan konfirmasi — menggantikan klik modul yang membuka
+  terminal. Tombol Lock memakai `swaylock` langsung.
+- Gestures niri: seret jendela ke tepi layar untuk menggulir kolom
+  (`dnd-edge-view-scroll`) dan berpindah workspace di overview
+  (`dnd-edge-workspace-switch`).
+
+### Diperbaiki
+
+- Blok `cursor` duplikat di `input.kdl` dihapus; yang aktif adalah blok
+  di `misc.kdl`. `warp-mouse-to-focus` tetap di dalam blok `input{}`.
+
+---
+
 ## [2.1.0] — 2026-12-11
 
 ### Ditambahkan

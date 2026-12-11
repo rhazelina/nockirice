@@ -225,7 +225,7 @@ Yang tidak disertakan:
 - font CJK — `noto-fonts-cjk` kalau butuh karakter Jepang di greeter;
 - icon pack dan kursor — memakai bawaan atau paket pilihanmu.
 
-Kalau menambah tema GTK/Qt atau icon pack, daftarkan lewat template Noctalia
+Kalau menambah tema GTK/Qt atau icon pack, daftarkan lewat template matugen
 atau config aplikasi. Jangan menyalin nilai hex statis ke config app; warna
 harus tetap berasal dari palet.
 
@@ -242,3 +242,20 @@ harus tetap berasal dari palet.
 | remote access | pasang `wayvnc`, bind `127.0.0.1`, pakai SSH tunnel |
 | cek kesehatan | `rice-doctor` |
 | cek repo | `./tests/validate.sh` |
+
+---
+
+## 9. Catatan hemat RAM tambahan
+
+- **Browser:** aktifkan Memory Saver di Chromium (Settings → Performance →
+  Memory Saver: Balanced/Maximum). Profil tidak diedit dari repo supaya
+  tidak konflik dengan sesi browser yang sedang jalan.
+- **Altus:** luncurkan lewat desktop entry (fuzzel) atau fungsi fish
+  `altus` agar flag `--disable-gpu` dari `altus-launcher` aktif; membuka
+  file AppImage langsung melewati flag itu. PSS aktifnya didominasi
+  renderer multi-akun (±1,7 GB saat dipakai penuh) — hematnya datang dari
+  `mem-mode hemat`, bukan flag.
+- **Spotify alternatif:** `sudo pacman -S spotifyd ncspot` memberi player
+  terminal yang jauh lebih ringan dari aplikasi desktop. Belum dipasang di
+  rice ini; pasang bila ingin mengganti aplikasi Spotify, lalu atur
+  `~/.config/spotifyd/spotifyd.conf` (device_name/bitrate).
