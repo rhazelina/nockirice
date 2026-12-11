@@ -1,0 +1,69 @@
+# Tokyo Night untuk Alacritty (palet resmi tokyo-night-vscode-theme).
+# Tema statis alternatif — aktifkan dengan mengubah import di alacritty.toml
+# ke themes/tokyonight.toml.
+
+[colors.primary]
+background = '#1a1b26'
+foreground = '#c0caf5'
+
+[colors.cursor]
+text = '#1a1b26'
+cursor = '#c0caf5'
+
+[colors.vi_mode_cursor]
+text = '#1a1b26'
+cursor = '#bb9af7'
+
+[colors.search.matches]
+foreground = '#1a1b26'
+background = '#7aa2f7'
+
+[colors.search.focused_match]
+foreground = '#1a1b26'
+background = '#bb9af7'
+
+[colors.footer_bar]
+foreground = '#1a1b26'
+background = '#c0caf5'
+
+[colors.hints.start]
+foreground = '#1a1b26'
+background = '#e0af68'
+
+[colors.hints.end]
+foreground = '#1a1b26'
+background = '#ff9e64'
+
+[colors.selection]
+text = '#c0caf5'
+background = '#33467c'
+
+[colors.normal]
+black   = '#414868'
+red     = '#f7768e'
+green   = '#9ece6a'
+yellow  = '#e0af68'
+blue    = '#7aa2f7'
+magenta = '#bb9af7'
+cyan    = '#7dcfff'
+white   = '#a9b1d6'
+
+[colors.bright]
+black   = '#565f89'
+red     = '#f7768e'
+green   = '#9ece6a'
+yellow  = '#e0af68'
+blue    = '#7aa2f7'
+magenta = '#bb9af7'
+cyan    = '#7dcfff'
+white   = '#c0caf5'
+
+[colors.dim]
+black   = '#414868'
+red     = '#f7768e'
+green   = '#9ece6a'
+yellow  = '#e0af68'
+blue    = '#7aa2f7'
+magenta = '#bb9af7'
+cyan    = '#7dcfff'
+white   = '#a9b1d6'

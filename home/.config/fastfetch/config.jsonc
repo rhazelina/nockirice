@@ -3,40 +3,43 @@
     "logo": {
         "type": "file",
         "source": "~/.config/fastfetch/logo.txt",
-        "width": 56,
+        "width": 42,
         "padding": {
-            "top": 1,
+            "top": 0,
             "left": 1,
-            "right": 3
+            "right": 2
         }
     },
     "display": {
         "separator": " : ",
         "color": {
-            "keys": "#feb5a1"
+            "keys": "#fabd2f"
         }
     },
     "modules": [
-        { "type": "os", "key": "OS" },
-        { "type": "host", "key": "HOST" },
-        { "type": "kernel", "key": "KERN" },
-        { "type": "uptime", "key": "UPTIME" },
-        { "type": "shell", "key": "SHELL" },
-        { "type": "wm", "key": "WM" },
-        { "type": "terminal", "key": "TERM" },
-        { "type": "cpu", "key": "CPU", "format": "{name}" },
-        { "type": "gpu", "key": "GPU" },
-        { "type": "memory", "key": "MEM" },
+        { "type": "os", "key": "┌─ OS" },
+        { "type": "host", "key": "├─ HOST" },
+        { "type": "kernel", "key": "├─ KERN" },
+        { "type": "uptime", "key": "├─ UPTIME" },
+        { "type": "shell", "key": "├─ SHELL" },
+        { "type": "wm", "key": "├─ WM" },
+        { "type": "terminal", "key": "├─ TERM" },
+        { "type": "cpu", "key": "├─ CPU", "format": "{name}" },
+        { "type": "gpu", "key": "├─ GPU", "format": "{vendor} {name}" },
+        { "type": "memory", "key": "├─ MEM" },
         {
             "type": "disk",
-            "key": "DISK",
+            "key": "├─ DISK",
             "folders": "/"
         },
-        { "type": "battery", "key": "BATT" },
-        { "type": "locale", "key": "LOCALE" },
+        { "type": "battery", "key": "├─ BATT" },
+        { "type": "packages", "key": "├─ PKG" },
+        { "type": "locale", "key": "├─ LOCALE" },
+        { "type": "theme", "key": "├─ THEME" },
+        { "type": "datetime", "key": "├─ DATETIME" },
         {
             "type": "command",
-            "key": "PALETTE",
+            "key": "└─ PALETTE",
             "text": "fastfetch-palette",
             "format": "{}"
         }

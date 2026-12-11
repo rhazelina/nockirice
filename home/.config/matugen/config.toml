@@ -18,9 +18,11 @@ output_path = "~/.config/qt5ct/colors/noctalia.conf"
 input_path = "./templates/qt.conf.tpl"
 output_path = "~/.config/qt6ct/colors/noctalia.conf"
 
-[templates.alacritty]
-input_path = "./templates/alacritty.toml.tpl"
-output_path = "~/.config/alacritty/themes/noctalia.toml"
+# [templates.alacritty] dinonaktifkan: terminal sekarang memakai tema statis
+# themes/gruvbox.toml. Aktifkan lagi blok di bawah untuk kembali ke tema dinamis.
+# [templates.alacritty]
+# input_path = "./templates/alacritty.toml.tpl"
+# output_path = "~/.config/alacritty/themes/noctalia.toml"
 
 [templates.niri]
 input_path = "./templates/niri.kdl.tpl"

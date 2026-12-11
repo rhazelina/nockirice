@@ -1,27 +1,8 @@
 #!/usr/bin/env bash
-# fastfetch-palette — cetak swatch warna palet aktif untuk modul Command fastfetch.
+# fastfetch-palette — cetak swatch warna tema terminal aktif untuk modul Command fastfetch.
+# Tema terminal sekarang statis Gruvbox (themes/gruvbox.toml di Alacritty),
+# jadi swatch mengikuti palet normal Gruvbox, bukan lagi token Noctalia/matugen.
 set -euo pipefail
-
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
-src=""
-for candidate in \
-    "$state_dir/noctalia/theme-tokens.json" \
-    "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/palettes/Wallpaper.json"; do
-    if [ -r "$candidate" ]; then
-        src="$candidate"
-        break
-    fi
-done
-
-color_of() {
-    # $1 token lengkap, $2 token pendek, $3 fallback hex
-    if [ -n "$src" ]; then
-        jq -r --arg a "$1" --arg b "$2" --arg d "$3" \
-            '.dark[$a] // .dark[$b] // $d' "$src" 2>/dev/null || printf '%s' "$3"
-    else
-        printf '%s' "$3"
-    fi
-}
 
 swatch() {
     local hex="${1#\#}" r g b
@@ -32,23 +13,14 @@ swatch() {
 }
 
 out=""
-while read -r full short fallback; do
-    [ -n "${full:-}" ] || continue
-    block="$(swatch "$(color_of "$full" "$short" "$fallback")")"
+# Palet Gruvbox normal: black red green yellow blue magenta cyan white.
+for hex in 282828 cc241d 98971a d79921 458588 b16286 689d6a a89984; do
+    block="$(swatch "$hex")"
     if [ -z "$out" ]; then
         out="$block"
     else
         out="$out $block"
     fi
-done <<'EOF'
-primary mPrimary #9ccdec
-secondary mSecondary #b6c9d7
-tertiary mTertiary #debaed
-error mError #ffb4ab
-primary_container mPrimaryContainer #30637e
-secondary_container mSecondaryContainer #3a4b56
-surface_bright mSurface #37393b
-outline mOutline #8b9297
-EOF
+done
 
 printf '%s' "$out"

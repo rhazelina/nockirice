@@ -1,5 +1,7 @@
 [general]
-import = ["~/.config/alacritty/themes/noctalia.toml"]
+# Tema statis (tidak lagi dari matugen/wallpaper).
+# Alternatif: ganti baris di bawah dengan themes/tokyonight.toml
+import = ["~/.config/alacritty/themes/gruvbox.toml"]
 working_directory = "None"
 live_config_reload = true
 
@@ -11,8 +13,9 @@ WINIT_X11_SCALE_FACTOR = "1.0"
 dimensions = { columns = 100, lines = 30 }
 dynamic_padding = true
 decorations = "None"
-opacity = 1.0
-title = "Alacritty"
+opacity = 0.90
+padding = { x = 12, y = 12 }
+title = "Alacritty@CachyOS"
 class = { instance = "Alacritty", general = "Alacritty" }
 decorations_theme_variant = "Dark"
 
@@ -27,8 +30,8 @@ italic = { family = "MesloLGS Nerd Font Mono", style = "Italic" }
 bold_italic = { family = "MesloLGS Nerd Font Mono", style = "Bold Italic" }
 size = 12.0
 
-# Warna berasal dari import di atas (Noctalia → themes/noctalia.toml).
-# Jangan menaruh nilai warna statis di sini, nanti menimpa palette wallpaper.
+# Warna berasal dari import di atas (themes/gruvbox.toml).
+# Jangan menaruh nilai warna statis di sini, nanti menimpa tema.
 [colors]
 draw_bold_text_with_bright_colors = true
 
@@ -37,9 +40,8 @@ semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
 save_to_clipboard = true
 
 [cursor]
-style = { shape = "Underline", blinking = "Off" }
+style = { shape = "Block", blinking = "On" }
 unfocused_hollow = true
-thickness = 0.15
 
 [mouse]
 hide_when_typing = true
