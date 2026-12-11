@@ -142,14 +142,8 @@ json.dump({"dark": dark, "light": light}, open(sys.argv[3], "w"), indent=2)
 json.dump({"dark": conv(dark), "light": conv(light)}, open(sys.argv[4], "w"), indent=2)
 PY
 
-# Sinkronkan warna kunci fastfetch dengan aksen palet aktif.
-ff_config="$config_home/fastfetch/config.jsonc"
-if [ -f "$ff_config" ]; then
-    ff_accent="$(jq -r '.dark.primary // empty' "$token_state/theme-tokens.json" 2>/dev/null || true)"
-    if [ -n "$ff_accent" ]; then
-        sed -i -E "s/\"keys\": \"[^\"]*\"/\"keys\": \"$ff_accent\"/" "$ff_config"
-    fi
-fi
+# Warna kunci fastfetch TIDAK disinkronkan ke palet: tema terminal sekarang
+# statis Gruvbox (keys #fabd2f di config fastfetch), jadi hook lama dinonaktifkan.
 
 # Template swaylock memakai path gambar lock yang dibuat wallpaper-rotate.
 swaylock_config="$config_home/swaylock/config"

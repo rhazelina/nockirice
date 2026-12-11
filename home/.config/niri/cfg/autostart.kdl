@@ -7,7 +7,7 @@
 // Baris di bawah mengimpor environment Wayland ke systemd lalu menyalakan
 // graphical-session.target (semua service dengan WantedBy target itu ikut naik).
 
-spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start graphical-session.target"
+spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start mako.service swaybg.service rice-first-run.service"
 spawn-at-startup "waybar"
 
 // OSD volume/brightness (swayosd), polkit agent, dan idle/lock.
