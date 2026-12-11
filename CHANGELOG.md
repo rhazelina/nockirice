@@ -5,6 +5,42 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.1.0] — 2026-12-11
+
+### Ditambahkan
+
+- Tema terminal statis Gruvbox: Alacritty memakai `themes/gruvbox.toml`,
+  prompt fish Pure berwarna Gruvbox, dan fastfetch tree-style dengan
+  swatch statis. Template matugen Alacritty dinonaktifkan (bisa diaktifkan
+  lagi untuk tema dinamis mengikuti wallpaper).
+- Modul Waybar `custom/idle` (caffeine: jeda/lanjut swayidle) dan
+  `custom/nightlight` (gammastep 4200K).
+- Dua monitor eksplisit di `display.kdl`: HDMI-A-1 100 Hz di kiri,
+  laptop eDP-1 60 Hz di kanan, skala sama agar kursor menyeberang mulus.
+  Keybind `Mod+Alt+Shift+Left/Right` memindahkan workspace antar monitor.
+- Cursor: tema `capitaine-cursors` eksplisit dan `warp-mouse-to-focus`.
+
+### Diubah
+
+- Mesin pengembangan mengadopsi model repo: unit `mako`/`swaybg`/
+  `rice-first-run` enabled, grup `noctalia-greeter` aktif, tema SDDM
+  root-owned terpasang. Terverifikasi pasca-reboot: `rice-doctor`
+  0 gagal, 0 warning.
+- Hook sinkronisasi warna-kunci fastfetch di `palette-generate` dicabut
+  karena tema terminal kini statis.
+- Tabel keybind di README/CONFIG sesuai binding asli (launcher
+  `Mod+Ctrl+Return`, lock `Mod+Alt+L`).
+
+### Diperbaiki
+
+- Autostart mulai unit secara eksplisit; `graphical-session.target`
+  menolak manual start di sistem ini.
+- Spawn Waybar ditunda dua detik melewati pergantian mode HDMI saat boot.
+- Status nightlight dibaca dari proses gammastep yang hidup (bukan file
+  state), jadi tidak basi melewati reboot.
+
+---
+
 ## [2.0.0] — 2026-12-11
 
 Migrasi shell: Noctalia digantikan Waybar, palet kini dirender matugen.
