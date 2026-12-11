@@ -49,7 +49,7 @@
     "custom/power": {
         "format": "󰐥",
         "tooltip-format": "Session (wlogout)",
-        "on-click": "wlogout"
+        "on-click": "power-menu"
     },
     "mpris": {
         "format": "{player_icon} {title}",
@@ -94,14 +94,14 @@
         "format-disabled": "󰂲",
         "format-connected": "󰂱",
         "tooltip-format": "{status} {device_alias}",
-        "on-click": "alacritty -e bluetoothctl"
+        "on-click": "bluetooth-menu"
     },
     "network": {
         "format-wifi": "󰖩",
         "format-ethernet": "󰈀",
         "format-disconnected": "󰖪 off",
         "tooltip-format": "{essid} · {ifname} · {ipaddr}",
-        "on-click": "alacritty -e nmtui"
+        "on-click": "wifi-menu"
     },
     "pulseaudio": {
         "format": "{icon} {volume}%",

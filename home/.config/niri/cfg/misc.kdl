@@ -16,10 +16,22 @@
     }
 
     debug {
-        // Allows notification actions and window activation from Noctalia.
+        // Allows notification actions and window activation from external tools.
         honor-xdg-activation-with-invalid-serial
     }
 
     hotkey-overlay {
        skip-at-startup
     }
+
+gestures {
+    // Drag window against monitor edge to scroll tiling columns
+    dnd-edge-view-scroll {
+        trigger-width 50
+    }
+
+    // Drag window against monitor edge in overview to switch workspaces
+    dnd-edge-workspace-switch {
+        trigger-height 50
+    }
+}
