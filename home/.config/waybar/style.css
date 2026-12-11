@@ -21,6 +21,10 @@ window#waybar {
 #custom-notifications,
 #custom-idle,
 #custom-nightlight,
+#cpu,
+#memory,
+#custom-weather,
+#custom-updates,
 #bluetooth,
 #network,
 #pulseaudio,
@@ -94,6 +98,14 @@ window#waybar {
 }
 
 #custom-notifications.empty {
+    color: @on_surface_variant;
+}
+
+#custom-updates.has-updates {
+    color: @primary;
+}
+
+#custom-updates.uptodate {
     color: @on_surface_variant;
 }
 

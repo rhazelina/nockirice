@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# waybar-weather — cuaca wttr.in (cache 30 menit) untuk modul Waybar.
+set -euo pipefail
+
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/waybar"
+cache="$cache_dir/weather.json"
+mkdir -p "$cache_dir"
+
+fetch() {
+    curl -fsS --max-time 15 "https://wttr.in/?format=j1" 2>/dev/null > "$cache.tmp" \
+        && mv "$cache.tmp" "$cache"
+}
+
+now="$(date +%s)"
+if [ -f "$cache" ]; then
+    age=$((now - $(stat -c %Y "$cache")))
+    if [ "$age" -gt 1800 ]; then
+        (fetch) >/dev/null 2>&1 &
+        disown 2>/dev/null || true
+    fi
+else
+    fetch || true
+fi
+
+if [ ! -f "$cache" ]; then
+    printf '{"text":"--°","class":"weather","tooltip":"Cuaca tidak tersedia (gagal memuat wttr.in)"}\n'
+    exit 0
+fi
+
+temp="$(jq -r '.current_condition[0].temp_C // "?"' "$cache" 2>/dev/null || echo '?')"
+code="$(jq -r '.current_condition[0].weatherCode // "?"' "$cache" 2>/dev/null || echo '?')"
+desc="$(jq -r '.current_condition[0].weatherDesc[0].value // "?"' "$cache" 2>/dev/null || echo '?')"
+feels="$(jq -r '.current_condition[0].FeelsLikeC // "?"' "$cache" 2>/dev/null || echo '?')"
+wind="$(jq -r '.current_condition[0].windspeedKmph // "?"' "$cache" 2>/dev/null || echo '?')"
+area="$(jq -r '.nearest_area[0].areaName[0].value // "Lokasi"' "$cache" 2>/dev/null || echo 'Lokasi')"
+
+case "$code" in
+    113) icon="☀" ;;
+    116) icon="⛅" ;;
+    119|122|143|248|260) icon="☁" ;;
+    176|263|266|281|284|293|296|299|302|305|308|353|356|359|362|365) icon="☔" ;;
+    179|182|185|311|314|317|320|323|326|329|332|335|338|350|368|371) icon="❄" ;;
+    200|386|389|392|395) icon="⚡" ;;
+    *) icon="☁" ;;
+esac
+
+tooltip="$area: $desc · terasa $feels°C · angin $wind km/h"
+jq -cn --arg text "$icon $temp°" --arg tooltip "$tooltip" \
+    '{text:$text, tooltip:$tooltip, class:"weather"}'

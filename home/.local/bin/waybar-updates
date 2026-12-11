@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# waybar-updates — hitungan update pacman+AUR untuk modul Waybar.
+set -euo pipefail
+
+pac_list="$(checkupdates 2>/dev/null || true)"
+if command -v yay >/dev/null 2>&1; then
+    aur_list="$(yay -Qua 2>/dev/null || true)"
+else
+    aur_list=""
+fi
+
+count_lines() {
+    if [ -z "$1" ]; then
+        echo 0
+    else
+        printf '%s\n' "$1" | grep -c . || true
+    fi
+}
+
+pac_count="$(count_lines "$pac_list")"
+aur_count="$(count_lines "$aur_list")"
+total=$((pac_count + aur_count))
+
+if [ "$total" -eq 0 ]; then
+    printf '{"text":"󰓅 0","class":"uptodate","tooltip":"Sistem mutakhir — tidak ada update"}\n'
+    exit 0
+fi
+
+tooltip="$(printf '%s\n%s' "$pac_list" "$aur_list" | head -10)"
+jq -cn --arg text "󰓅 $total" --arg tooltip "$tooltip" \
+    '{text:$text, tooltip:$tooltip, class:"has-updates"}'

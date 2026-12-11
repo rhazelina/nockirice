@@ -10,13 +10,17 @@
         "niri/workspaces",
         "custom/launcher",
         "custom/wallpaper",
-        "custom/power"
+        "custom/power",
+        "cpu",
+        "memory"
     ],
     "modules-center": [
         "mpris",
         "clock"
     ],
     "modules-right": [
+        "custom/weather",
+        "custom/updates",
         "custom/notifications",
         "bluetooth",
         "network",
@@ -134,6 +138,27 @@
         "icon-size": 17,
         "spacing": 10,
         "show-passive-items": true
+    },
+    "cpu": {
+        "format": "CPU {usage}%",
+        "interval": 5,
+        "tooltip": false
+    },
+    "memory": {
+        "format": "RAM {percentage}%",
+        "interval": 5,
+        "tooltip-format": "{used} dari {total} terpakai"
+    },
+    "custom/weather": {
+        "exec": "waybar-weather",
+        "return-type": "json",
+        "interval": 300
+    },
+    "custom/updates": {
+        "exec": "waybar-updates",
+        "return-type": "json",
+        "interval": 900,
+        "on-click": "alacritty --title Updates -e bash -c \"yay; sleep 5\""
     },
     "custom/idle": {
         "exec": "idle-toggle",
