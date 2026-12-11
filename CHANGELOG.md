@@ -5,6 +5,68 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.0] — 2026-12-11
+
+Efisiensi desktop, fastfetch retro pixel, font SDDM yang terbaca, dan
+dokumentasi yang diselaraskan dengan kondisi live. Screenshot suite diambil
+ulang dari wallpaper WALL.jpg.
+
+### Ditambahkan
+
+- Fastfetch retro pixel: logo blok bulan sabit + CACHYOS, kunci modul pendek
+  (OS/HOST/KERN/UPTIME/SHELL/WM/TERM/CPU/GPU/MEM/DISK/BATT/LOCALE), warna
+  kunci dari aksen palet aktif, dan swatch palet lewat `fastfetch-palette`.
+  Alias fish `ff`. Hook di `noctalia-palette` menyinkronkan warna kunci
+  setiap ganti wallpaper.
+- Galeri "Tampilan" di README: desktop widgets, terminal fastfetch,
+  launcher, notifikasi, dan layar login SDDM.
+- `system/setup-system.sh` kini meng-enable `systemd-oomd` sebagai pagar
+  OOM (preset CachyOS adalah `disabled`).
+
+### Diubah
+
+- SDDM: hierarki font diperbesar berbasis skala responsif
+  (`uiScale = tinggi/1080`, dijepit 0.8–1.5) — jam 84→100, tanggal
+  15/11→20/14, teks kartu 10–14→12–17, kartu 360→408. Kanji lebih terang,
+  tanggal Indonesia memakai `onSurfaceVariant` penuh, tombol reveal sandi
+  diberi label "Tampil"/"Sembunyi", label daya dielide agar tidak overflow.
+- README, `docs/SDDM.md`, dan `docs/CONFIG.md`: klaim service systemd dan
+  keamanan SDDM diselaraskan dengan kondisi live. Installer memasang model
+  service + root-owned; mesin pengembangan masih memakai spawn-at-startup
+  dan folder tema milik user — dicatat eksplisit sebagai status, bukan
+  diklaim sudah bermigrasi.
+
+### Dihapus
+
+- Audio visualizer dari bar dan desktop widget. CPU idle Noctalia terukur
+  turun dari ±3,4% menjadi ±1,0% core (widgets sembunyi) dan ±5,3% menjadi
+  ±2,1% (widgets tampil).
+- Clipboard internal Noctalia (`clipboard_enabled=false`); cliphist lewat
+  `Mod+V` adalah satu-satunya jalur riwayat clipboard.
+- AnyDesk dicabut total: paket `anydesk-bin` dihapus dari daftar paket,
+  service `anydesk.service` dimatikan, autostart entry dihapus dari repo
+  dan mesin.
+
+### Diperbaiki
+
+- `tests/validate.sh` hijau penuh (85/85): SC2337 di `control-center`,
+  `rice-doctor`, dan `setup-system.sh`; path absolut `wallpaper-picker` di
+  config Noctalia diganti nama perintah (PATH sesi sudah memuat
+  `~/.local/bin`).
+- `noctalia-palette`: versi repo hasil restrukturisasi digabungkan dengan
+  hook fastfetch tanpa kehilangan perbaikan mana pun (guard perintah,
+  TMPDIR, perbaikan path gambar swaylock).
+- `fastfetch-palette` ditulis ulang dalam bash agar lolos validator yang
+  mengasumsikan semua file di `~/.local/bin` adalah skrip shell.
+
+### Keamanan
+
+- `systemd-oomd` di-enable installer sebagai pagar OOM untuk RAM 8 GB:
+  aplikasi Electron yang menumpuk akan dimatikan secara terkendali sebelum
+  sesi membeku.
+
+---
+
 ## [1.0.0] — 2026-11-12
 
 Rilis pertama yang self-contained dan bisa dipasang di mesin Arch/CachyOS
