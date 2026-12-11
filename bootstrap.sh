@@ -111,7 +111,6 @@ if [ "$DO_HOME" = 1 ]; then
         # Folder runtime yang dipakai service/plugin.
         mkdir -p \
             "$HOME/.config/systemd/user" \
-            "$HOME/.local/share/noctalia/plugins" \
             "$HOME/.local/state" \
             "$HOME/Pictures/Wallpaper" \
             "$HOME/Documents/Todo"

@@ -1,21 +1,18 @@
 // ────────────── Output Configuration ──────────────
-// Sengaja tidak ada output yang di-hardcode. Niri memakai mode preferred
-// dari setiap monitor, jadi rice ini tetap jalan di laptop, desktop, atau
-// docking station tanpa diedit.
+// Dua monitor berdampingan dengan skala sama (1.0) agar kursor berpindah
+// mulus antar layar dan window/workspace bisa digeser melewati batas.
 //
-// Widget desktop Noctalia menyesuaikan output dan resolusinya lewat:
-//     rice-display-setup
-// Script itu dijalankan otomatis oleh rice-first-run.service setiap login.
-//
-// Kalau perlu override manual, buka komentar contoh di bawah dan ganti
-// nama output sesuai hasil `niri msg outputs`:
-//
-// output "eDP-1" {
-//     mode "1920x1080@60"
-//     scale 1
-// }
-//
-// output "HDMI-A-1" {
-//     mode "2560x1440@100"
-//     scale 1
-// }
+// Urutan fisik: eksternal HDMI-A-1 (100 Hz) di KIRI, laptop eDP-1 di KANAN.
+// Kalau posisi fisikmu berubah, tukar kembali nilai x kedua output ini.
+
+output "HDMI-A-1" {
+    mode "1920x1080@100"
+    position x=0 y=0
+    scale 1
+}
+
+output "eDP-1" {
+    mode "1920x1080@60"
+    position x=1920 y=0
+    scale 1
+}

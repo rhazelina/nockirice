@@ -19,6 +19,8 @@ window#waybar {
 #mpris,
 #clock,
 #custom-notifications,
+#custom-idle,
+#custom-nightlight,
 #bluetooth,
 #network,
 #pulseaudio,
@@ -93,6 +95,14 @@ window#waybar {
 
 #custom-notifications.empty {
     color: @on_surface_variant;
+}
+
+#custom-idle.idle-paused {
+    color: @primary;
+}
+
+#custom-nightlight.night-on {
+    color: @tertiary;
 }
 
 #pulseaudio.muted {

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# nightlight-toggle — nyala/mati mode malam gammastep (4200K) untuk modul Waybar.
+set -euo pipefail
+
+state_file="${XDG_STATE_HOME:-$HOME/.local/state}/nightlight-on"
+
+if [ "${1:-status}" = "toggle" ]; then
+    if [ -f "$state_file" ]; then
+        pkill -x gammastep >/dev/null 2>&1 || true
+        rm -f "$state_file"
+    else
+        gammastep -O 4200 >/dev/null 2>&1 || true
+        mkdir -p "$(dirname "$state_file")"
+        touch "$state_file"
+    fi
+fi
+
+if [ -f "$state_file" ]; then
+    printf '{"text":"☾","class":"night-on","tooltip":"Mode malam aktif (4200K) — klik untuk mati"}\n'
+else
+    printf '{"text":"☀","class":"night-off","tooltip":"Mode malam — klik untuk menyalakan (4200K)"}\n'
+fi

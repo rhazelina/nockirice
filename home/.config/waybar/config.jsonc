@@ -23,6 +23,8 @@
         "pulseaudio",
         "backlight",
         "battery",
+        "custom/nightlight",
+        "custom/idle",
         "tray"
     ],
     "niri/workspaces": {
@@ -132,5 +134,17 @@
         "icon-size": 17,
         "spacing": 10,
         "show-passive-items": true
+    },
+    "custom/idle": {
+        "exec": "idle-toggle",
+        "return-type": "json",
+        "interval": 2,
+        "on-click": "idle-toggle toggle"
+    },
+    "custom/nightlight": {
+        "exec": "nightlight-toggle",
+        "return-type": "json",
+        "interval": 2,
+        "on-click": "nightlight-toggle toggle"
     }
 }

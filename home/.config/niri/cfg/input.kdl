@@ -24,5 +24,11 @@ input {
     }
 
     focus-follows-mouse // Automatically focus windows under the mouse pointer
+    warp-mouse-to-focus // Warp mouse to the focused window when focus changes
     workspace-auto-back-and-forth // Enable workspace back & forth switching
+}
+
+cursor {
+    xcursor-theme "capitaine-cursors"
+    xcursor-size 24
 }
