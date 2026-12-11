@@ -5,6 +5,34 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.4.0] — 2026-12-12
+
+### Ditambahkan
+
+- Menu popup Waybar via fuzzel (adaptasi Low-Spec-Niri-Dotfiles): WiFi,
+  Bluetooth, dan power menu dengan konfirmasi — menggantikan klik modul
+  yang membuka terminal.
+- Menu perintah keyboard-first `Mod+ALT+K` (`rice-menu`): monitor,
+  workspace, media, screenshot, tampilan, dan sesi.
+- Gestures niri: seret jendela ke tepi layar untuk menggulir kolom dan
+  berpindah workspace (`dnd-edge-view-scroll`, `dnd-edge-workspace-switch`).
+- Indikator Caps Lock di greeter SDDM (QML `keyboard.capsLock`).
+- Efek blur lock screen via swaylock-effects (`effect-blur`,
+  `effect-scale` di template matugen swaylock).
+- Tray drawer Waybar: ikon tray tersembunyi di balik tombol expand.
+
+### Diperbaiki
+
+- Blok `cursor` duplikat di `input.kdl` dihapus (yang aktif di
+  `misc.kdl`); `warp-mouse-to-focus` berada di dalam blok `input{}` —
+  penempatan yang benar di niri 26.04.
+- Status nightlight dibaca dari proses gammastep yang hidup, bukan
+  file state (tidak basi melewati reboot).
+- Spawn Waybar ditunda dua detik melewati pergantian mode HDMI saat
+  boot, dan autostart mulai unit service secara eksplisit.
+
+---
+
 ## [2.3.0] — 2026-12-11
 
 ### Ditambahkan

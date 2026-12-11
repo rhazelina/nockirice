@@ -35,7 +35,7 @@ output_path = "~/.config/fuzzel/colors.ini"
 [templates.mako]
 input_path = "./templates/mako-colors.tpl"
 output_path = "~/.config/mako/colors"
-post_hook = "makoctl reload"
+# mako nonaktif (swaync aktif); post_hook dimatikan agar palette-generate bersih
 
 [templates.swaylock]
 input_path = "./templates/swaylock-config.tpl"

@@ -44,3 +44,7 @@ indicator-idle-visible=yes
 show-failed-attempts=yes
 fade-in=0.2
 hide-keyboard-layout=no
+
+# swaylock-effects: blur latar + skala (image sudah blur dari washer)
+effect-blur=7x5
+effect-scale=0.5
