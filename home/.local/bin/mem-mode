@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # mem-mode — satu saklar untuk "Hemat" vs "Penuh" di mesin 8 GB.
 #
-#   mem-mode hemat   → tutup app berat yang idle (Vesktop, opencode serve).
+#   mem-mode hemat   → tutup app berat yang idle (Vesktop, Altus, Spotify, opencode serve).
 #   mem-mode penuh   → kembalikan desktop widget Noctalia.
 #   mem-mode status  → tampilkan pemakaian RAM + app terberat.
 #
 # App yang ditutup hanya yang memang bisa hidup lagi tanpa kehilangan kerja:
-# Vesktop (Discord) dan opencode serve. Chromium / IDE tidak disentuh.
+# Vesktop (Discord), Altus (WhatsApp, close-to-tray), Spotify, dan opencode
+# serve. Chromium / IDE tidak disentuh.
 
 set -euo pipefail
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
@@ -32,6 +33,16 @@ case "${1:-status}" in
             pkill -x vesktop 2>/dev/null || true
         fi
 
+        if pgrep -x Altus >/dev/null 2>&1; then
+            echo "  · menutup Altus"
+            pkill -x Altus 2>/dev/null || true
+        fi
+
+        if pgrep -x spotify >/dev/null 2>&1; then
+            echo "  · menutup Spotify"
+            pkill -x spotify 2>/dev/null || true
+        fi
+
         if pgrep -f 'opencode.exe serve' >/dev/null 2>&1; then
             echo "  · menutup opencode serve"
             pkill -f 'opencode.exe serve' 2>/dev/null || true
@@ -43,7 +54,7 @@ case "${1:-status}" in
 
         printf 'hemat\n' > "$MODE_FILE"
         echo "RAM sekarang:"; free -m | awk 'NR<=2'
-        notify "Mode hemat" "Vesktop & opencode serve ditutup"
+        notify "Mode hemat" "App berat idle ditutup (Vesktop, Altus, Spotify, opencode serve)"
         ;;
 
     penuh)

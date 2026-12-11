@@ -199,7 +199,9 @@ Beberapa hal di mesin pengembang tidak masuk repo karena bersifat pribadi:
   pengaturan aplikasinya sendiri tidak.
 - **Altus** — preset `closeToTray`/`trayIcon` ada di
   `home/.config/Altus/settings.json`; aplikasinya sendiri opsional dan
-  dijalankan lewat fungsi fish `altus`.
+  dijalankan lewat fungsi fish `altus`. Launcher (desktop & fish) memakai
+  `--disable-gpu` untuk menghemat memori iGPU bersama; hapus flag itu bila
+  panggilan video terasa patah-patah.
 - **zram / swappiness / systemd-oomd** — zram & swappiness dari CachyOS;
   `systemd-oomd` di-enable installer (preset CachyOS disabled — penting di
   RAM 8 GB). Di Arch vanilla, atur sendiri kalau ingin perilaku serupa.

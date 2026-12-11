@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Altus
+Exec=altus-launcher
+Type=Application
+Categories=Network;InstantMessaging;
+Terminal=false

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# altus-launcher — jalankan Altus.AppImage dengan flag hemat memori.
+# --disable-gpu: WhatsApp Web tidak membutuhkan akselerasi GPU; menghemat
+# memori iGPU bersama (RAM sistem di Intel UHD). Hapus flag bila panggilan
+# video terasa patah-patah.
+exec "$HOME/Applications/Altus.AppImage" --disable-gpu "$@"
