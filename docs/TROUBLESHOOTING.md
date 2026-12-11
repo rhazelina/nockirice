@@ -33,90 +33,30 @@ jalankan dulu:
 
 ---
 
-## 2. Config Noctalia tidak berubah
+## 2. Warna bar / config Waybar tidak berubah
 
-Noctalia 5 menyimpan override GUI di:
-
-```
-~/.local/state/noctalia/settings.toml
-```
-
-File itu **menang** atas `~/.config/noctalia/config.toml`. Kalau mengubah
-config repo tetapi tampilan tidak berubah:
+Waybar membaca `colors.css` hasil render matugen. Kalau ganti wallpaper
+tidak mengubah warna bar atau app lain:
 
 ```bash
-# lihat apakah ada override
-grep -n 'desktop_widgets\|^\[theme\]' ~/.local/state/noctalia/settings.toml
-
-# backup lalu kembali ke layout repo
-./install.sh --reset-noctalia-state --no-packages
+palette-generate
+pkill -SIGUSR2 waybar
+grep -m1 '@define-color primary' ~/.config/waybar/colors.css
+matugen image "$(cat ~/.local/state/wallpaper.current)" --type scheme-content \
+    --mode dark --source-color-index 0 -c ~/.config/matugen/config.toml
 ```
 
-Atau hapus manual setelah backup:
+Baris terakhir menjalankan matugen tanpa `--quiet` supaya error template
+terlihat. Kalau Waybar tidak muncul sama sekali, jalankan `waybar` dari
+terminal untuk melihat error config-nya secara langsung:
 
 ```bash
-mv ~/.local/state/noctalia/settings.toml \
-   ~/.dotfiles-backup/settings.toml.$(date +%s)
-systemctl --user restart noctalia.service
+waybar
 ```
-
-Validasi config:
-
-```bash
-noctalia config validate ~/.config/noctalia/config.toml
-noctalia msg config-reload
-```
-
-Kalau ada warning `unrecognized desktop widget type`, plugin belum terbaca.
-Lihat bagian [Plugin](#7-plugin-noctalia-tidak-muncul).
 
 ---
 
-## 3. Widget desktop salah posisi atau keluar layar
-
-Layout dihitung ulang setiap login oleh `rice-first-run.service`. Jalankan
-manual:
-
-```bash
-rice-display-setup
-```
-
-Cek output yang terdeteksi niri:
-
-```bash
-niri msg --json outputs | jq 'to_entries[] | {name: .key, logical: .value.logical}'
-```
-
-Output aktif adalah yang punya objek `logical` tidak null. Kalau monitor
-eksternal baru dipasang:
-
-```bash
-niri msg outputs
-rice-display-setup
-```
-
-Kalau posisi masih aneh:
-
-1. pastikan `NIRI_SOCKET` tersedia (`echo $NIRI_SOCKET`);
-2. jalankan `systemctl --user restart rice-first-run.service`;
-3. cek log:
-
-   ```bash
-   journalctl --user -u rice-first-run.service -b --no-pager
-   ```
-
-Untuk memaksa output tertentu:
-
-```bash
-rice-display-setup --output HDMI-A-1
-```
-
-Kalau ingin mengubah layout default, edit dict `LANDSCAPE`/`PORTRAIT` di
-`home/.local/bin/rice-display-setup`, lalu jalankan `./tests/validate.sh`.
-
----
-
-## 4. Wallpaper tidak berubah / palet tidak ikut
+## 3. Wallpaper tidak berubah / palet tidak ikut
 
 Urutan yang benar:
 
@@ -143,7 +83,7 @@ systemctl --user status swaybg.service
 ls -l ~/.config/noctalia/palettes/Wallpaper.json
 
 # 5. render template
-noctalia msg templates-apply
+`palette-generate`
 ```
 
 Penyebab umum:
@@ -168,10 +108,10 @@ systemctl --user list-timers wallpaper-rotate.timer
 
 ---
 
-## 5. Lock screen tidak menampilkan gambar
+## 4. Lock screen tidak menampilkan gambar
 
 `swaylock` membaca `~/.config/swaylock/config`. Baris `image=` diisi otomatis
-oleh `noctalia-palette` dengan path absolut milik user.
+oleh `palette-generate` dengan path absolut milik user.
 
 ```bash
 # buat ulang gambar lock
@@ -184,7 +124,7 @@ grep '^image=' ~/.config/swaylock/config
 ls -l ~/.local/share/wallpapers/lock-current.jpg
 ```
 
-Kalau `image=` tidak ada, jalankan `noctalia-palette`; skrip itu menambahkan
+Kalau `image=` tidak ada, jalankan `palette-generate`; skrip itu menambahkan
 barisnya kalau belum ada. Kalau lock screen hitam total, cek bahwa `swaylock`
 terpasang dan `swayidle` memanggil perintah yang benar:
 
@@ -194,13 +134,13 @@ cat ~/.config/swayidle/config
 
 ---
 
-## 6. Service user gagal atau tidak mau start
+## 5. Service user gagal atau tidak mau start
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user status noctalia.service mako.service swaybg.service
+systemctl --user status mako.service swaybg.service
 systemctl --user status rice-first-run.service
-journalctl --user -u noctalia.service -b --no-pager | tail -50
+journalctl --user -b --no-pager | grep -i waybar | tail -50
 ```
 
 Penyebab umum:
@@ -210,64 +150,19 @@ Penyebab umum:
 - environment Wayland tidak di-import → cek
   `~/.config/niri/cfg/autostart.kdl`;
 - unit belum di-enable → `systemctl --user enable --now <unit>`;
-- nama unit salah → `systemctl --user list-unit-files | grep -E 'noctalia|mako|swaybg|rice'`.
+- nama unit salah → `systemctl --user list-unit-files | grep -E 'mako|swaybg|rice'`.
 
 Enable ulang semua unit rice:
 
 ```bash
 systemctl --user enable --now \
-  noctalia.service mako.service swaybg.service \
-  rice-first-run.service wallpaper-rotate.timer
+  mako.service swaybg.service rice-first-run.service \
+  wallpaper-rotate.timer
 ```
 
 ---
 
-## 7. Plugin Noctalia tidak muncul
-
-Plugin di-vendor di:
-
-```
-~/.local/share/noctalia/plugins/
-├── clock/
-├── tasks/
-├── sysinfo/
-├── media-progress/
-├── battery-widget/
-└── todo/
-```
-
-Noctalia memindai folder itu sebagai source **local**. Cek manifest dan ID:
-
-```bash
-noctalia plugins lint ~/.local/share/noctalia/plugins/todo
-grep '^id' ~/.local/share/noctalia/plugins/*/plugin.toml
-```
-
-Pastikan plugin ada di daftar `enabled`:
-
-```bash
-noctalia msg plugins list
-noctalia msg plugins enable local/clock
-```
-
-Kalau plugin baru saja disalin, restart shell:
-
-```bash
-systemctl --user restart noctalia.service
-```
-
-Catatan:
-
-- `plugin_api` di manifest harus didukung versi Noctalia yang terpasang.
-  Kalau tidak, plugin ditolak atau di-*hold back*;
-- auto-update dimatikan (`[plugins].auto_update = "none"`), jadi plugin tidak
-  berubah sendiri;
-- jangan mengubah `id` di `plugin.toml`; ID itu yang dipakai config dan
-  tombol enable.
-
----
-
-## 8. Font tidak terpakai
+## 6. Font tidak terpakai
 
 Cek font:
 
@@ -300,7 +195,7 @@ systemctl --user restart noctalia.service
 
 ---
 
-## 9. NetworkManager / Bluetooth tidak aktif
+## 7. NetworkManager / Bluetooth tidak aktif
 
 ```bash
 systemctl status NetworkManager.service
@@ -330,7 +225,7 @@ sudo pacman -S bluez bluez-utils
 
 ---
 
-## 10. Mode hemat memori
+## 8. Mode hemat memori
 
 ```bash
 mem-mode status
@@ -338,14 +233,13 @@ mem-mode hemat
 mem-mode penuh
 ```
 
-`hemat` menutup Vesktop dan `opencode serve` yang idle, lalu menyembunyikan
-desktop widget. `penuh` menampilkan widget kembali. Chromium dan IDE tidak
-disentuh.
+`hemat` menutup Vesktop, Altus, Spotify, dan `opencode serve` yang idle.
+Waybar tidak terganggu. Chromium dan IDE tidak disentuh.
 
-Kalau widget tidak kembali:
+Kalau bar tidak muncul setelah mode hemat:
 
 ```bash
-noctalia msg desktop-widgets-show
+pgrep -x waybar || setsid waybar >/dev/null 2>&1 &
 ```
 
 Cek pemakaian:
@@ -358,7 +252,7 @@ cat /proc/sys/vm/swappiness
 
 ---
 
-## 11. Layar login (SDDM)
+## 9. Layar login (SDDM)
 
 Bagian ini punya dokumen sendiri: [SDDM.md](SDDM.md). Gejala yang sering:
 
@@ -379,14 +273,15 @@ timeout 8 sddm-greeter --test-mode \
 
 ---
 
-## 12. Mengumpulkan informasi untuk laporan
+## 10. Mengumpulkan informasi untuk laporan
 
 Kalau perlu bertanya atau membuka issue, sertakan:
 
 ```bash
 # versi
 niri --version
-noctalia --version
+waybar --version
+matugen --version
 sddm --version
 fish --version
 uname -r
@@ -399,7 +294,7 @@ rice-doctor
 ./tests/validate.sh
 
 # log
-journalctl --user -u noctalia.service -b --no-pager | tail -100
+journalctl --user -b --no-pager | grep -i waybar | tail -100
 journalctl --user -u rice-first-run.service -b --no-pager | tail -100
 journalctl -u sddm.service -b --no-pager | tail -100
 ```
@@ -408,18 +303,17 @@ Jangan sertakan sandi, token, atau isi `~/.local/state` yang sensitif.
 
 ---
 
-## 13. Kembali ke kondisi repo
+## 11. Kembali ke kondisi repo
 
 Kalau sudah mencoba banyak hal dan ingin mulai bersih:
 
 ```bash
 cd ~/.dotfiles
 git status                 # pastikan tidak ada perubahan lokal yang penting
-./install.sh --reset-noctalia-state --no-packages
+./install.sh --no-packages
 ```
 
-Itu memasang ulang dotfiles, membackup state Noctalia lama, dan membiarkan
-paket serta wallpaper. Untuk mencopot rice sepenuhnya:
+Itu memasang ulang dotfiles dari repo (termasuk Waybar & matugen) dan membackup file lama ke `~/.dotfiles-backup/`, dengan paket serta wallpaper dibiarkan. Untuk mencopot rice sepenuhnya:
 
 ```bash
 ./uninstall.sh

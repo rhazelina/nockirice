@@ -60,14 +60,15 @@ Yang dilakukan, berurutan:
    - `packages/aur.txt` — aplikasi AUR opsional (default: tidak).
 3. **Dotfiles** — salin isi `home/` ke `$HOME`. File lama dibackup ke
    `~/.dotfiles-backup/<timestamp>/`.
-4. **Wallpaper + palet** — pakai wallpaper yang sudah ada, atau salin wallpaper
-   default Noctalia. Lalu buat palet dan gambar lock screen.
+4. **Wallpaper + palet** — pakai wallpaper yang sudah ada, atau buat wallpaper
+   default gradien. Lalu buat palet (matugen) dan gambar lock screen.
 5. **Sistem** — buat grup `noctalia-greeter`, pasang tema SDDM root-owned,
    daftarkan tema, enable SDDM/NetworkManager/Bluetooth, set fish sebagai shell.
-6. **Service user** — enable `noctalia`, `mako`, `swaybg`, `rice-first-run`,
-   dan `wallpaper-rotate.timer`; mask `localsearch-3`.
-7. **Verifikasi** — cek config niri/Noctalia, palet, font, tema SDDM, grup, dan
-   service.
+6. **Service user** — enable `mako`, `swaybg`, `rice-first-run`, dan
+   `wallpaper-rotate.timer` (Waybar dijalankan spawn dari niri); mask
+   `localsearch-3`, enable `systemd-oomd`.
+7. **Verifikasi** — cek config niri/Waybar/matugen, palet, font, tema SDDM,
+   grup, dan service.
 
 Kalau ada langkah yang gagal, installer berhenti dan menampilkan pesan.
 Perbaiki penyebabnya lalu jalankan ulang; installer idempoten.
@@ -82,14 +83,13 @@ Perbaiki penyebabnya lalu jalankan ulang; installer idempoten.
 ./install.sh --no-apps                 # lewati apps.txt
 ./install.sh --no-aur                  # lewati aur.txt
 ./install.sh --no-system               # lewati langkah sudo
-./install.sh --reset-noctalia-state    # backup + hapus state Noctalia lama
 ./install.sh --yes                     # tanpa konfirmasi
 ```
 
-`--reset-noctalia-state` berguna kalau sebelumnya sudah pernah memakai
-Noctalia. Noctalia 5 menyimpan override GUI di
-`~/.local/state/noctalia/settings.toml`; file itu menang atas config di repo.
-Tanpa reset, layout widget dan tema bisa tetap memakai setting lama.
+First-run akan membuat palet dari wallpaper aktif dan merender semua
+template dengan `palette-generate` (matugen). Bila sebelumnya memakai
+Noctalia, state lamanya di `~/.local/state/noctalia/` tidak lagi dibaca —
+file token di folder yang sama tetap dipakai `sddm-theme-sync` dan fastfetch.
 
 ---
 
@@ -111,11 +111,11 @@ Kalau tidak ingin memakai `install.sh`:
 ./system/setup-system.sh
 
 # 5. Palet dari wallpaper aktif
-noctalia-palette
+palette-generate
 
 # 6. Service user
 systemctl --user daemon-reload
-systemctl --user enable --now noctalia.service mako.service swaybg.service \
+systemctl --user enable --now mako.service swaybg.service \
     rice-first-run.service wallpaper-rotate.timer
 ```
 
@@ -141,7 +141,6 @@ Setelah installer selesai:
 1. Logout dari sesi saat ini.
 2. Login lewat SDDM. Pilih sesi **niri**.
 3. `rice-first-run.service` akan:
-   - menyesuaikan layout widget dengan monitor aktif;
    - membuat palet dari wallpaper;
    - merender template;
    - menyinkronkan tema SDDM;
@@ -164,10 +163,11 @@ Perintah cepat:
 ```bash
 # Config
 niri validate -c ~/.config/niri/config.kdl
-noctalia config validate ~/.config/noctalia/config.toml
+python3 -c "import tomllib; tomllib.load(open('$HOME/.config/matugen/config.toml','rb'))"
 
-# Service
-systemctl --user status noctalia.service mako.service swaybg.service
+# Service & bar
+systemctl --user status mako.service swaybg.service
+pgrep -x waybar
 
 # Palet dan wallpaper
 cat ~/.local/state/wallpaper.current
@@ -224,13 +224,13 @@ git pull
 ./install.sh --no-packages
 ```
 
-Kalau config Noctalia berubah dan ingin mengikuti layout repo:
+Untuk memasang ulang config dari repo (termasuk Waybar & matugen):
 
 ```bash
-./install.sh --reset-noctalia-state --no-packages
+./install.sh --no-packages
 ```
 
-Backup state lama tetap disimpan di `~/.dotfiles-backup/`.
+File lama tetap dibackup ke `~/.dotfiles-backup/` oleh bootstrap.
 
 ---
 
@@ -247,8 +247,8 @@ Yang dilakukan:
 - hapus tema SDDM dan `/etc/sddm.conf.d/20-theme.conf`;
 - keluarkan user dari grup `noctalia-greeter`.
 
-Paket **tidak** dihapus. State Noctalia dan wallpaper juga dibiarkan supaya
-bisa kembali tanpa kehilangan data. Untuk melewatkan langkah sistem:
+Paket **tidak** dihapus. State di `~/.local/state/noctalia/` (token palet)
+dan wallpaper juga dibiarkan supaya bisa kembali tanpa kehilangan data. Untuk melewatkan langkah sistem:
 
 ```bash
 ./uninstall.sh --keep-system
@@ -268,7 +268,7 @@ bisa kembali tanpa kehilangan data. Untuk melewatkan langkah sistem:
 | `./packages/install-packages.sh --core` | paket inti saja |
 | `./packages/install-packages.sh --apps` | aplikasi opsional |
 | `./packages/install-packages.sh --aur` | paket AUR opsional |
-| `noctalia-palette` | buat palet dari wallpaper aktif |
+| `palette-generate` | buat palet dari wallpaper aktif |
 | `wallpaper-rotate --next` | ganti wallpaper |
 | `rice-doctor` | cek kesehatan rice |
 | `./tests/validate.sh` | jalankan semua tes repo |

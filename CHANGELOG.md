@@ -5,6 +5,55 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.0.0] — 2026-12-11
+
+Migrasi shell: Noctalia digantikan Waybar, palet kini dirender matugen.
+Desktop lama tetap bisa dipulihkan dari tag `v1.1.0`.
+
+### Ditambahkan
+
+- Waybar horizontal: workspaces niri, launcher/wallpaper/power, mpris,
+  jam+kalender, tray, jaringan, bluetooth, audio, backlight, baterai, dan
+  tombol notifikasi (DND mako) — style pill dari `colors.css`.
+- `palette-generate`: mesin palet berbasis matugen (`scheme-content`)
+  dengan output identik format lama (`theme-tokens.json`,
+  `Wallpaper.json`, semua render app, hook fastfetch & swaylock).
+- Template matugen untuk GTK3/4, Qt5/6, Alacritty, niri, Waybar, fuzzel,
+  mako, swaylock, Vesktop, dan btop.
+- Entri galeri README diperbarui dengan screenshot Waybar/WALL.jpg.
+
+### Diubah
+
+- `wallpaper-rotate` memanggil `palette-generate`; `rice-first-run`
+  me-render palet lalu meminta Waybar muat ulang (`SIGUSR2`).
+- `mem-mode hemat` kini juga menutup Altus dan Spotify bila dipanggil user.
+- Installer, `tests/validate.sh`, dan `rice-doctor` memakai Waybar/matugen
+  sebagai ganti Noctalia; `systemd-oomd` di-enable installer.
+- Launcher Altus (desktop & fish) memakai `--disable-gpu` lewat wrapper
+  `altus-launcher` untuk menghemat memori iGPU bersama.
+
+### Dihapus
+
+- Shell Noctalia: bar, desktop widgets, dan semua config/plugin/state-nya
+  dari repo (tersimpan di tag `v1.1.0`).
+- `noctalia-palette`, `rice-display-setup`, unit `noctalia.service`, tes
+  layout widget di validator, dan screenshot `widgets.webp`.
+- Keybind toggle/edit desktop widgets (`Mod+Shift+D`, `Mod+Alt+D`).
+- Audio visualizer dan clipboard internal Noctalia (sudah di 1.1.0,
+  kini ikut hilang bersama shell-nya); cliphist via `Mod+V` tetap jalur
+  clipboard satu-satunya.
+
+### Diperbaiki
+
+- Bug format warna 8-digit pada template hasil konversi (mako/swaylock/
+  niri kehilangan `#`) — diverifikasi via `makoctl reload` bersih dan
+  `niri validate`.
+- CPU idle shell: Waybar 0,37% core terukur saat idle (Noctalia
+  widgets-sembunyi sebelumnya 1,0%, widgets-tampil 2,1%); niri turun ke
+  0,25% tanpa render widget/visualizer.
+
+---
+
 ## [1.1.0] — 2026-12-11
 
 Efisiensi desktop, fastfetch retro pixel, font SDDM yang terbaca, dan

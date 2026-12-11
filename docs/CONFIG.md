@@ -13,12 +13,11 @@ menjadi sumber kebenaran, dan cara mengubahnya tanpa merusak alur palet.
 | `home/.config/niri/cfg/keybinds.kdl` | semua keybind |
 | `home/.config/niri/cfg/display.kdl` | override monitor manual (default kosong) |
 | `home/.config/niri/cfg/autostart.kdl` | startup aplikasi dan `graphical-session.target` |
-| `home/.config/niri/noctalia.kdl` | warna niri yang dirender Noctalia |
-| `home/.config/noctalia/config.toml` | config deklaratif Noctalia (bar, widget, tema) |
-| `home/.config/noctalia/templates.toml` | daftar template yang dirender |
-| `home/.config/noctalia/templates/*` | template warna milik user |
-| `home/.config/noctalia/palettes/Wallpaper.json` | palet hasil generate (runtime) |
-| `home/.local/state/noctalia/settings.toml` | override GUI Noctalia (runtime, menang atas config) |
+| `home/.config/niri/noctalia.kdl` | warna niri yang dirender matugen |
+| `home/.config/waybar/config.jsonc` + `style.css` | bar Waybar |
+| `home/.config/matugen/config.toml` (+ `config-light.toml`) | daftar template palet |
+| `home/.config/matugen/templates/*` | template warna (input matugen) |
+| `home/.config/noctalia/palettes/Wallpaper.json` | palet 16-role hasil generate (runtime) |
 | `home/.local/state/noctalia/theme-tokens.json` | token Material lengkap untuk SDDM |
 | `home/.local/state/wallpaper.current` | path wallpaper aktif |
 | `home/.config/systemd/user/*.service` | service user rice |
@@ -27,85 +26,76 @@ menjadi sumber kebenaran, dan cara mengubahnya tanpa merusak alur palet.
 
 File runtime (`palettes/`, `state/`, `wallpaper.current`, `lock-current.jpg`)
 tidak disimpan di repo. File itu dibuat oleh `rice-first-run` atau
-`noctalia-palette`.
+`palette-generate`.
 
 ---
 
-## 2. Noctalia: config vs state
+## 2. Bar & palet: config dan runtime
 
-Noctalia 5 punya dua lapisan config:
-
-1. `~/.config/noctalia/config.toml` — config deklaratif yang bisa di-commit.
-2. `~/.local/state/noctalia/settings.toml` — override dari GUI. **Lapisan ini
-   menang** atas config deklaratif.
-
-Kalau kamu mengubah `config.toml` tetapi tampilan tidak berubah, kemungkinan
-besar state lama menimpa. Cek dengan:
+Bar memakai Waybar: config deklaratif di `~/.config/waybar/config.jsonc` +
+`style.css`, dengan warna dari `colors.css` hasil render matugen. Tidak ada
+lapisan state GUI yang menimpa config. Kalau tampilan bar tidak berubah
+setelah ganti wallpaper:
 
 ```bash
-grep -n 'desktop_widgets\|theme\]' ~/.local/state/noctalia/settings.toml
+palette-generate
+pkill -SIGUSR2 waybar
 ```
 
-Untuk kembali ke layout repo:
-
-```bash
-./install.sh --reset-noctalia-state --no-packages
-```
-
-atau hapus manual setelah backup:
-
-```bash
-mv ~/.local/state/noctalia/settings.toml \
-   ~/.dotfiles-backup/settings.toml.$(date +%s)
-```
-
-Setelah itu logout-login. Noctalia akan membuat state baru dari config repo.
+Token palet runtime tetap disimpan di `~/.local/state/noctalia/`
+(`theme-tokens.json`, `tokens-dark.txt`, `tokens-light.txt`) demi
+kompatibilitas konsumen lama (`sddm-theme-sync`, fastfetch,
+`wallpaper-rotate`) — nama direktorinya historis, isinya murni data token.
+Palet 16-role `~/.config/noctalia/palettes/Wallpaper.json` juga tetap
+ditulis generator dengan format yang sama.
 
 ---
 
 ## 3. Alur palet
 
-`noctalia-palette` adalah satu-satunya tempat yang boleh menurunkan warna:
+`palette-generate` adalah satu-satunya tempat yang boleh menurunkan warna:
 
 ```
 wallpaper
-   │  noctalia theme <image> --scheme m3-content --both
+   │  matugen image <image> --type scheme-content --mode dark/light --source-color-index 0
    ▼
-~/.local/state/noctalia/theme-tokens.json     token lengkap
+~/.local/state/noctalia/theme-tokens.json     token lengkap (dark+light)
    │
    ├──► ~/.config/noctalia/palettes/Wallpaper.json   16 role + terminal
    │
-   └──► noctalia msg color-scheme-set custom Wallpaper
-             │
-             ▼
-        noctalia msg templates-apply
-             │
+   └──► matugen merender semua template di ~/.config/matugen/config.toml
              ├── GTK 3/4
              ├── Qt5ct/Qt6ct
              ├── Alacritty
              ├── niri (noctalia.kdl)
-             ├── mako
+             ├── Waybar (colors.css)
+             ├── mako (lalu makoctl reload)
              ├── fuzzel
              ├── btop
              ├── swaylock
              └── Vesktop (kalau ada)
 ```
 
-Template user ada di `~/.config/noctalia/templates/` dan didaftarkan di
-`templates.toml`. Contoh:
+Template input matugen ada di `~/.config/matugen/templates/` dan
+didaftarkan di `~/.config/matugen/config.toml` sebagai
+`[templates.<nama>]` dengan `input_path`/`output_path` (opsional
+`post_hook`). Contoh:
 
 ```toml
-[theme.templates.user.btop]
-input_path  = "$XDG_CONFIG_HOME/noctalia/templates/btop.theme"
-output_path = "$XDG_CONFIG_HOME/btop/themes/noctalia.theme"
+[templates.btop]
+input_path = "./templates/btop.theme.tpl"
+output_path = "~/.config/btop/themes/noctalia.theme"
 ```
 
 Kalau menambah template baru:
 
-1. Buat file input di `~/.config/noctalia/templates/`.
-2. Daftarkan di `templates.toml` dengan `input_path` dan `output_path`.
-3. Jalankan `noctalia msg templates-apply`.
-4. Cek hasilnya; kalau gagal, `noctalia config validate` dan log Noctalia.
+1. Buat file input `.tpl` di `~/.config/matugen/templates/`.
+   Variabel warna: `{{colors.<role>.default.hex}}` (dan format lain seperti
+   `hex_stripped`, `hex_alpha`).
+2. Daftarkan di `config.toml` dengan `input_path` dan `output_path`.
+3. Jalankan `palette-generate`.
+4. Cek hasilnya; kalau gagal, jalankan matugen tanpa `--quiet` untuk
+   melihat error template.
 
 Jangan menaruh warna statis di config app (misalnya Alacritty) karena akan
 menimpa hasil template. Alacritty di repo hanya meng-import
@@ -113,10 +103,11 @@ menimpa hasil template. Alacritty di repo hanya meng-import
 
 ### Warna terminal
 
-Palet `Wallpaper.json` berisi `terminal.normal` dan `terminal.bright` yang
-dipakai template Alacritty. `noctalia-palette` mengonversi token Noctalia
-(`terminal_normal_red`, dst.) ke bentuk bersarang itu. Kalau Noctalia mengubah
-nama field, konversi ada di blok Python `noctalia-palette`.
+Palet `Wallpaper.json` berisi `terminal.normal` dan `terminal.bright` hasil
+konversi `palette-generate` dari token skema. Template Alacritty di repo
+memakai token langsung untuk warna UI dan turunan skema untuk slot aksen
+terminal, jadi perubahan format token matugen hanya menyentuh blok
+konversi di `palette-generate`.
 
 ---
 
@@ -144,12 +135,12 @@ Saat wallpaper diganti, `wallpaper-rotate`:
 
 1. menulis `wallpaper.current`;
 2. restart `swaybg.service`;
-3. memanggil `noctalia-palette` (palet + template);
+3. memanggil `palette-generate` (palet + template);
 4. memanggil `sddm-theme-sync` (background login);
 5. membuat `~/.local/share/wallpapers/lock-current.jpg` (blur + kartu);
 6. mengirim notifikasi.
 
-Gambar lock screen memakai warna dari palet aktif. `noctalia-palette` juga
+Gambar lock screen memakai warna dari palet aktif. `palette-generate` juga
 memastikan baris `image=` di `~/.config/swaylock/config` menunjuk ke gambar
 tersebut. Path tidak di-hardcode di repo.
 
@@ -161,77 +152,15 @@ WALLPAPER_DIR=~/Gambar wallpaper-rotate --next
 
 ---
 
-## 5. Layout widget mengikuti monitor
-
-`rice-display-setup` membaca:
-
-```bash
-niri msg --json outputs
-```
-
-Output yang aktif adalah yang punya objek `logical` (niri tidak selalu mengisi
-field `active`). Script memilih output fokus kalau ada, kalau tidak output
-dengan posisi `x`/`y` paling kiri-atas.
-
-Layout dasar didesain di grid:
-
-- landscape `1920x1080`;
-- portrait `1080x1920`.
-
-Lalu diskalakan dengan `min(width/design_w, height/design_h)` dan dipusatkan.
-Posisi/ukuran widget ditulis ke dua tempat:
-
-- `~/.config/noctalia/config.toml`;
-- `~/.local/state/noctalia/settings.toml` (kalau sudah ada).
-
-Script idempoten dan dijalankan setiap login oleh `rice-first-run.service`.
-
-Perintah manual:
-
-```bash
-rice-display-setup
-rice-display-setup --output HDMI-A-1
-rice-display-setup --dry-run
-rice-display-setup --from-json tests/fixtures/outputs-1440p.json
-```
-
-Widget baru yang belum ada di layout akan diskalakan dari
-`placement_width`/`placement_height` lama, jadi tidak hilang.
-
-Kalau ingin mengubah posisi default, edit dict `LANDSCAPE`/`PORTRAIT` di
-`home/.local/bin/rice-display-setup`, lalu jalankan tes:
-
-```bash
-./tests/validate.sh
-```
-
-### Override monitor manual
-
-Niri memakai mode preferred tiap monitor. Kalau perlu memaksa resolusi/scale,
-buka komentar di `~/.config/niri/cfg/display.kdl`:
-
-```kdl
-output "eDP-1" {
-    mode "1920x1080@60"
-    scale 1
-}
-```
-
-Nama output harus sesuai `niri msg outputs`. Jangan menaruh output yang tidak
-ada; niri akan mengabaikannya, tetapi lebih bersih kalau dihapus.
-
----
-
 ## 6. Service systemd user
 
 Unit ada di `home/.config/systemd/user/`:
 
 | Unit | Tipe | Fungsi |
 |---|---|---|
-| `noctalia.service` | simple | shell Noctalia |
 | `mako.service` | simple | notifikasi |
 | `swaybg.service` | simple | wallpaper daemon |
-| `rice-first-run.service` | oneshot | first-run + layout monitor |
+| `rice-first-run.service` | oneshot | first-run tiap login (wallpaper default, palet, SDDM, lock) |
 | `wallpaper-rotate.service` | oneshot | rotasi wallpaper |
 | `wallpaper-rotate.timer` | timer | jadwal harian 07:00 |
 
@@ -240,24 +169,25 @@ Unit ada di `home/.config/systemd/user/`:
 
 ```kdl
 spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start graphical-session.target"
+spawn-at-startup "waybar"
 ```
 
-Service dengan `WantedBy=graphical-session.target` ikut naik. Aplikasi yang
-tidak perlu dikelola systemd (`swayosd-server`, `polkit-gnome`, `swayidle`,
-clipboard watch) tetap dijalankan lewat `spawn-at-startup`.
+Service dengan `WantedBy=graphical-session.target` ikut naik. Waybar, OSD
+(`swayosd-server`), polkit agent, `swayidle`, dan clipboard watch tetap
+dijalankan lewat `spawn-at-startup`.
 
-> **Status mesin pengembangan:** di mesin tempat repo ini dibuat,
-> noctalia/mako masih dijalankan `spawn-at-startup` dan unit-unit di atas
-> belum di-enable — migrasi ke model service menunggu pembahasan
-> stabilitas terpisah.
+> **Status mesin pengembangan:** mako masih dijalankan `spawn-at-startup`
+> dan unit di atas belum di-enable; swaybg distart niri. Installer memasang
+> model unit untuk mesin baru.
 
 Perintah berguna:
 
 ```bash
-systemctl --user status noctalia.service
-systemctl --user restart noctalia.service
+systemctl --user status mako.service swaybg.service
+systemctl --user restart mako.service
 systemctl --user list-timers wallpaper-rotate.timer
 journalctl --user -u rice-first-run.service -b
+pkill -SIGUSR2 waybar   # muat ulang style Waybar setelah ganti palet
 ```
 
 ---
@@ -292,54 +222,7 @@ Keybind yang perlu diingat:
 
 ---
 
-## 8. Plugin Noctalia
-
-Plugin di-vendor di:
-
-```
-~/.local/share/noctalia/plugins/
-├── clock/
-├── tasks/
-├── sysinfo/
-├── media-progress/
-├── battery-widget/      # yocraft/battery-widget 2.1.0
-└── todo/                # nightwatch75/todo 1.2.2
-```
-
-Noctalia memindai folder itu sebagai source **local**. ID plugin tetap
-`local/clock`, `yocraft/battery-widget`, dan seterusnya; source local menang
-atas source git kalau ada ID yang sama.
-
-Auto-update dimatikan di `config.toml`:
-
-```toml
-[plugins]
-auto_update = "none"
-enabled = [
-    "yocraft/battery-widget",
-    "nightwatch75/todo",
-    "local/tasks",
-    "local/clock",
-    "local/sysinfo",
-    "local/media-progress",
-]
-```
-
-Untuk update manual, ganti isi folder plugin lalu restart Noctalia:
-
-```bash
-systemctl --user restart noctalia.service
-```
-
-Cek manifest:
-
-```bash
-noctalia plugins lint ~/.local/share/noctalia/plugins/todo
-```
-
----
-
-## 9. btop dan app lain
+## 8. btop dan app lain
 
 `btop` memakai template `home/.config/noctalia/templates/btop.theme` yang
 dirender ke `~/.config/btop/themes/noctalia.theme`. `btop.conf` hanya
@@ -351,7 +234,7 @@ di `templates.toml`, jangan menyalin nilai hex ke config app.
 
 ---
 
-## 10. Fish dan PATH
+## 9. Fish dan PATH
 
 `home/.config/fish/config.fish`:
 
@@ -364,7 +247,7 @@ pengecekan folder seperti contoh di atas.
 
 ---
 
-## 11. Mengedit dan memvalidasi
+## 10. Mengedit dan memvalidasi
 
 Alur yang disarankan:
 
@@ -381,12 +264,12 @@ git diff
 - ShellCheck;
 - JSON dan TOML;
 - `niri validate`;
-- `noctalia config validate`;
-- `noctalia plugins lint`;
+- parse config Waybar;
+- parse config matugen;
 - tidak ada path user hardcoded;
 - tidak ada referensi tool lama;
 - executable bit;
-- layout widget untuk 1080p, 1440p, dan portrait;
+- keberadaan config Waybar & matugen;
 - dry-run installer.
 
 Kalau mengedit config yang sedang dipakai, jalankan `bootstrap.sh --copy` lagi
