@@ -231,14 +231,14 @@ Waybar (bar) dan service lain yang dijalankan niri saat startup: `swayosd-server
 
 | Keybind | Aksi |
 |---|---|
-| `Mod+Space` | launcher (fuzzel) |
+| `Mod+Ctrl+Return` | launcher (fuzzel) |
 | `Mod+Return` | terminal (Alacritty) |
 | `Mod+Shift+C` | control center |
 | `Mod+Shift+W` | pilih wallpaper |
 | `Mod+Ctrl+W` | wallpaper berikutnya |
 | `Mod+Shift+M` | mode hemat memori |
 | `Mod+Ctrl+M` | status memori |
-| `Mod+Shift+L` | lock screen |
+| `Mod+Alt+L` | lock screen |
 | `Mod+V` | riwayat clipboard |
 
 Daftar lengkap ada di `home/.config/niri/cfg/keybinds.kdl`.

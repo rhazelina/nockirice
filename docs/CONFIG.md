@@ -207,16 +207,14 @@ Keybind yang perlu diingat:
 
 | Keybind | Aksi |
 |---|---|
-| `Mod+Space` | fuzzel |
+| `Mod+Ctrl+Return` | fuzzel |
 | `Mod+Return` | Alacritty |
 | `Mod+Shift+C` | control center |
 | `Mod+Shift+W` | wallpaper picker |
 | `Mod+Ctrl+W` | wallpaper berikutnya |
 | `Mod+Shift+M` | mem-mode hemat |
 | `Mod+Ctrl+M` | mem-mode status |
-| `Mod+Shift+D` | toggle desktop widgets |
-| `Mod+Alt+D` | edit layout desktop widgets |
-| `Mod+Shift+L` | lock |
+| `Mod+Alt+L` | lock |
 | `Mod+V` | clipboard history |
 | `Mod+Shift+Q` | wlogout |
 
